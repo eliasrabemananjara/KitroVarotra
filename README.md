@@ -19,8 +19,8 @@ composer install
 > Si vous êtes offline, vous pouvez préparer le dossier `vendor/` une fois en ligne et le copier sur les PCs des étudiants.
 
 ## Configuration DB
-1) Créer la base et la table : `database/schema.sql`
-2) Configurer l’accès DB : `app/config.php`
+- La base SQLite `database/fivarotanaKiraro.db` et ses tables sont créées automatiquement au lancement.
+- PHP doit disposer de l’extension `pdo_sqlite`.
 
 ## Lancement (XAMPP)
 - Placez le projet dans `htdocs/` (ou équivalent).

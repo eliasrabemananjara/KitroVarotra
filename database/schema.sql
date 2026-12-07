@@ -1,12 +1,68 @@
-CREATE DATABASE IF NOT EXISTS tp_validation CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE tp_validation;
+PRAGMA foreign_keys = ON;
 
-CREATE TABLE IF NOT EXISTS users (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  nom VARCHAR(100) NOT NULL,
-  prenom VARCHAR(100) NOT NULL,
-  email VARCHAR(150) NOT NULL UNIQUE,
-  password_hash VARCHAR(255) NOT NULL,
-  telephone VARCHAR(20) NOT NULL,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+CREATE TABLE IF NOT EXISTS role (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    roleType VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS user (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    username VARCHAR(50) NOT NULL,
+    email VARCHAR(100) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    idRole INTEGER,
+
+    CONSTRAINT fk_role
+        FOREIGN KEY (idRole) REFERENCES role(id)
+);
+
+CREATE TABLE IF NOT EXISTS categorie (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    libelle VARCHAR(100) NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS produit (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    idCategorie INTEGER NOT NULL,
+    nom VARCHAR(100) NOT NULL,
+    image VARCHAR(255) NOT NULL,
+    prix DECIMAL(10, 2) NOT NULL,
+    description TEXT,
+
+    CONSTRAINT fk_categorie
+        FOREIGN KEY (idCategorie) REFERENCES categorie(id)
+);
+
+CREATE TABLE IF NOT EXISTS commande (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    idUser INTEGER NOT NULL,
+    dateCommande TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    statut VARCHAR(50) NOT NULL,
+
+    CONSTRAINT fk_user
+        FOREIGN KEY (idUser) REFERENCES user(id)
+);
+
+CREATE TABLE IF NOT EXISTS ligneCommande (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    idCommande INTEGER NOT NULL,
+    idProduit INTEGER NOT NULL,
+    quantite INTEGER NOT NULL,
+
+    CONSTRAINT fk_commande
+        FOREIGN KEY (idCommande) REFERENCES commande(id),
+
+    CONSTRAINT fk_produit
+        FOREIGN KEY (idProduit) REFERENCES produit(id)
+);
+
+CREATE TABLE IF NOT EXISTS historique_action (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    idUser INTEGER,
+    action TEXT NOT NULL,
+    entite TEXT,
+    idEntite INTEGER,
+    details TEXT,
+    dateAction TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (idUser) REFERENCES user(id) ON DELETE SET NULL
 );
