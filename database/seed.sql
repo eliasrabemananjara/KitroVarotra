@@ -39,3 +39,42 @@ SELECT
 WHERE NOT EXISTS (
     SELECT 1 FROM user WHERE email = 'gestionnaire@kitrovarotra.local'
 );
+
+INSERT INTO categorie (libelle)
+SELECT 'Homme'
+WHERE NOT EXISTS (SELECT 1 FROM categorie WHERE libelle = 'Homme');
+
+INSERT INTO categorie (libelle)
+SELECT 'Femme'
+WHERE NOT EXISTS (SELECT 1 FROM categorie WHERE libelle = 'Femme');
+
+INSERT INTO categorie (libelle)
+SELECT 'Enfant'
+WHERE NOT EXISTS (SELECT 1 FROM categorie WHERE libelle = 'Enfant');
+
+INSERT INTO categorie (libelle)
+SELECT 'Sport'
+WHERE NOT EXISTS (SELECT 1 FROM categorie WHERE libelle = 'Sport');
+
+WITH produits_demo (categorie, nom, image, prix, description) AS (
+    VALUES
+        ('Homme', 'Derby classique', 'https://placehold.co/600x600?text=Derby+classique', 180000, 'Chaussure habillee en cuir, ideale pour le bureau et les grandes occasions.'),
+        ('Homme', 'Mocassin cuir', 'https://placehold.co/600x600?text=Mocassin+cuir', 165000, 'Mocassin confortable en cuir souple pour un style elegant au quotidien.'),
+        ('Homme', 'Basket urbaine', 'https://placehold.co/600x600?text=Basket+urbaine', 135000, 'Basket legere et polyvalente, adaptee aux sorties en ville.'),
+        ('Femme', 'Escarpin elegance', 'https://placehold.co/600x600?text=Escarpin+elegance', 155000, 'Escarpin chic avec talon stable, parfait pour les ceremonies et le travail.'),
+        ('Femme', 'Sandale ete', 'https://placehold.co/600x600?text=Sandale+ete', 95000, 'Sandale ouverte et confortable pour les journees ensoleillees.'),
+        ('Femme', 'Ballerine confort', 'https://placehold.co/600x600?text=Ballerine+confort', 110000, 'Ballerine souple et legere pour un usage quotidien.'),
+        ('Enfant', 'Basket enfant', 'https://placehold.co/600x600?text=Basket+enfant', 85000, 'Basket resistante et facile a enfiler, adaptee aux activites des enfants.'),
+        ('Enfant', 'Sandale enfant', 'https://placehold.co/600x600?text=Sandale+enfant', 60000, 'Sandale pratique avec maintien confortable pour les petits pieds.'),
+        ('Enfant', 'Chaussure scolaire', 'https://placehold.co/600x600?text=Chaussure+scolaire', 75000, 'Chaussure noire solide et confortable pour aller a l''ecole.'),
+        ('Sport', 'Running active', 'https://placehold.co/600x600?text=Running+active', 190000, 'Chaussure de course legere avec semelle amortissante.'),
+        ('Sport', 'Basket entrainement', 'https://placehold.co/600x600?text=Basket+entrainement', 175000, 'Basket stable et respirante pour les entrainements en salle.'),
+        ('Sport', 'Chaussure de randonnee', 'https://placehold.co/600x600?text=Randonnee', 220000, 'Chaussure robuste avec semelle adherente pour les chemins de randonnee.')
+)
+INSERT INTO produit (idCategorie, nom, image, prix, description)
+SELECT c.id, p.nom, p.image, p.prix, p.description
+FROM produits_demo AS p
+JOIN categorie AS c ON c.libelle = p.categorie
+WHERE NOT EXISTS (
+    SELECT 1 FROM produit WHERE nom = p.nom
+);
