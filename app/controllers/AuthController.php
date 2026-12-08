@@ -30,7 +30,8 @@ class AuthController {
         }
         session_regenerate_id(true);
         $_SESSION['user'] = $user;
-        $success = 'Connexion réussie. Bienvenue ' . $user['prenom'] . ' !';
+        Flight::redirect('/accueil');
+        return;
       }
     }
 
