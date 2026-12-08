@@ -20,6 +20,13 @@
                 <p>Catégorie : <?= htmlspecialchars($produit['categorie'], ENT_QUOTES, 'UTF-8') ?></p>
                 <p><?= htmlspecialchars($produit['description'] ?? '', ENT_QUOTES, 'UTF-8') ?></p>
                 <p>Prix : <?= number_format((float) $produit['prix'], 2, ',', ' ') ?> Ar</p>
+                <a href="/modifierProduit/<?= (int) $produit['id'] ?>">Modifier</a>
+                <form
+                    method="post"
+                    action="/supprimerProduit/<?= (int) $produit['id'] ?>"
+                    onsubmit="return confirm('Supprimer ce produit ?');">
+                    <button type="submit">Supprimer</button>
+                </form>
                 <a href="/createCommande?idProduit=<?= (int) $produit['id'] ?>">Commander</a>
             </article>
         <?php endif; ?>

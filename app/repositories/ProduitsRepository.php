@@ -22,7 +22,7 @@
 
         public function findById(int $id): ?array {
             $statement = $this->pdo->prepare("
-                SELECT id, nom, image, prix, description
+                SELECT id, idCategorie, nom, image, prix, description
                 FROM produit
                 WHERE id = :id
                 LIMIT 1
@@ -73,6 +73,88 @@
             $produit = $requete->fetch(PDO::FETCH_ASSOC);
 
             return $produit === false ? null : $produit;
+        }
+
+        public function findAllCategories(): array {
+            $statement = $this->pdo->query("
+                SELECT id, libelle
+                FROM categorie
+                ORDER BY libelle
+            ");
+
+            return $statement->fetchAll(PDO::FETCH_ASSOC);
+        }
+
+        public function createProduit(
+            int $idCategorie,
+            string $nom,
+            string $image,
+            float $prix,
+            ?string $description
+        ): int {
+            $statement = $this->pdo->prepare("
+                INSERT INTO produit (idCategorie, nom, image, prix, description)
+                VALUES (:idCategorie, :nom, :image, :prix, :description)
+            ");
+            $statement->execute([
+                ':idCategorie' => $idCategorie,
+                ':nom' => $nom,
+                ':image' => $image,
+                ':prix' => $prix,
+                ':description' => $description
+            ]);
+
+            return (int) $this->pdo->lastInsertId();
+        }
+
+        public function updateProduit(
+            int $id,
+            int $idCategorie,
+            string $nom,
+            string $image,
+            float $prix,
+            ?string $description
+        ): bool {
+            $statement = $this->pdo->prepare("
+                UPDATE produit
+                SET idCategorie = :idCategorie,
+                    nom = :nom,
+                    image = :image,
+                    prix = :prix,
+                    description = :description
+                WHERE id = :id
+            ");
+            $statement->execute([
+                ':id' => $id,
+                ':idCategorie' => $idCategorie,
+                ':nom' => $nom,
+                ':image' => $image,
+                ':prix' => $prix,
+                ':description' => $description
+            ]);
+
+            return $statement->rowCount() > 0;
+        }
+
+        public function deleteProduit(int $id): bool {
+            $orderLine = $this->pdo->prepare("
+                SELECT 1
+                FROM ligneCommande
+                WHERE idProduit = :id
+                LIMIT 1
+            ");
+            $orderLine->execute([':id' => $id]);
+            if ($orderLine->fetchColumn() !== false) {
+                return false;
+            }
+
+            $statement = $this->pdo->prepare("
+                DELETE FROM produit
+                WHERE id = :id
+            ");
+            $statement->execute([':id' => $id]);
+
+            return $statement->rowCount() > 0;
         }
     }
 ?>

@@ -1,5 +1,75 @@
 <?php
 class ProductController {
+
+  private static function renderProductForm(
+    array $values,
+    string $error = '',
+    string $formAction = '/ajoutProduit',
+    string $formTitle = 'Ajouter un produit',
+    string $submitLabel = 'Enregistrer le produit'
+  ): void {
+    $repository = new ProduitsRepository(Flight::db());
+    Flight::render('produits/ajoutProduit', [
+      'categories' => $repository->findAllCategories(),
+      'values' => $values,
+      'error' => $error,
+      'formAction' => $formAction,
+      'formTitle' => $formTitle,
+      'submitLabel' => $submitLabel
+    ]);
+  }
+
+  private static function readProductFormValues(): array {
+    $request = Flight::request();
+
+    return [
+      'idCategorie' => trim((string) ($request->data->idCategorie ?? '')),
+      'nom' => trim((string) ($request->data->nom ?? '')),
+      'image' => trim((string) ($request->data->image ?? '')),
+      'prix' => trim((string) ($request->data->prix ?? '')),
+      'description' => trim((string) ($request->data->description ?? ''))
+    ];
+  }
+
+  private static function validateProductForm(array $values, array $categories): string {
+    $categoryId = filter_var($values['idCategorie'], FILTER_VALIDATE_INT);
+    $categoryIds = array_map(
+      static function (array $category): int {
+        return (int) $category['id'];
+      },
+      $categories
+    );
+
+    if ($categoryId === false || !in_array($categoryId, $categoryIds, true)) {
+      return 'Veuillez choisir une categorie valide.';
+    }
+
+    if ($values['nom'] === '' || mb_strlen($values['nom'], 'UTF-8') > 100) {
+      return 'Le nom du produit est obligatoire et ne doit pas depasser 100 caracteres.';
+    }
+
+    if ($values['image'] === '' || mb_strlen($values['image'], 'UTF-8') > 255) {
+      return 'Le champ image est obligatoire et ne doit pas depasser 255 caracteres.';
+    }
+
+    if (
+      preg_match('/\A\d+(?:\.\d{1,2})?\z/', $values['prix']) !== 1
+      || (float) $values['prix'] <= 0
+      || (float) $values['prix'] > 99999999.99
+    ) {
+      return 'Le prix doit etre un nombre positif avec au maximum deux decimales.';
+    }
+
+    return '';
+  }
+
+  private static function renderProductNotFound(): void {
+    Flight::response()->status(404);
+    Flight::render('produits/DetailsProduit', [
+      'produit' => null
+    ]);
+  }
+
   public static function index() {
     $repository = new ProduitsRepository(Flight::db());
     $request = Flight::request();
@@ -11,12 +81,138 @@ class ProductController {
   }
 
   public static function showList() {
+    $request = Flight::request();
     $repository = new ProduitsRepository(Flight::db());
     $produits = $repository->findAllProducts();
 
     Flight::render('produits/listeProduits', [
-      'produits' => $produits
+      'produits' => $produits,
+      'erreur' => (string) ($request->query->erreur ?? ''),
+      'success' => (string) ($request->query->success ?? '')
     ]);
+  }
+
+  public static function showFormProduit(): void {
+    self::renderProductForm([
+      'idCategorie' => '',
+      'nom' => '',
+      'image' => '',
+      'prix' => '',
+      'description' => ''
+    ]);
+  }
+
+  public static function storeProduit(): void {
+    $values = self::readProductFormValues();
+    $repository = new ProduitsRepository(Flight::db());
+    $categories = $repository->findAllCategories();
+    $error = self::validateProductForm($values, $categories);
+    if ($error !== '') {
+      self::renderProductForm($values, $error);
+      return;
+    }
+
+    $categoryId = (int) $values['idCategorie'];
+    $productId = $repository->createProduit(
+      $categoryId,
+      $values['nom'],
+      $values['image'],
+      (float) $values['prix'],
+      $values['description'] === '' ? null : $values['description']
+    );
+
+    Flight::redirect('/detailsProduits/' . $productId);
+  }
+
+  public static function showEditForm($id): void {
+    $id = filter_var($id, FILTER_VALIDATE_INT);
+    if ($id === false || $id < 1) {
+      self::renderProductNotFound();
+      return;
+    }
+
+    $repository = new ProduitsRepository(Flight::db());
+    $produit = $repository->findById($id);
+    if ($produit === null) {
+      self::renderProductNotFound();
+      return;
+    }
+
+    self::renderProductForm(
+      [
+        'idCategorie' => (string) $produit['idCategorie'],
+        'nom' => $produit['nom'],
+        'image' => $produit['image'],
+        'prix' => (string) $produit['prix'],
+        'description' => $produit['description'] ?? ''
+      ],
+      '',
+      '/modifierProduit/' . $id,
+      'Modifier un produit',
+      'Enregistrer les modifications'
+    );
+  }
+
+  public static function updateProduit($id): void {
+    $id = filter_var($id, FILTER_VALIDATE_INT);
+    if ($id === false || $id < 1) {
+      self::renderProductNotFound();
+      return;
+    }
+
+    $repository = new ProduitsRepository(Flight::db());
+    if ($repository->findById($id) === null) {
+      self::renderProductNotFound();
+      return;
+    }
+
+    $values = self::readProductFormValues();
+    $categories = $repository->findAllCategories();
+    $error = self::validateProductForm($values, $categories);
+    if ($error !== '') {
+      self::renderProductForm(
+        $values,
+        $error,
+        '/modifierProduit/' . $id,
+        'Modifier un produit',
+        'Enregistrer les modifications'
+      );
+      return;
+    }
+
+    $repository->updateProduit(
+      $id,
+      (int) $values['idCategorie'],
+      $values['nom'],
+      $values['image'],
+      (float) $values['prix'],
+      $values['description'] === '' ? null : $values['description']
+    );
+
+    Flight::redirect('/detailsProduits/' . $id);
+  }
+
+  public static function deleteProduit($id): void {
+    $id = filter_var($id, FILTER_VALIDATE_INT);
+    if ($id === false || $id < 1) {
+      self::renderProductNotFound();
+      return;
+    }
+
+    $repository = new ProduitsRepository(Flight::db());
+    if ($repository->findById($id) === null) {
+      self::renderProductNotFound();
+      return;
+    }
+
+    if (!$repository->deleteProduit($id)) {
+      Flight::redirect('/produits?erreur=' . rawurlencode(
+        'Ce produit ne peut pas etre supprime car il est deja present dans une commande.'
+      ));
+      return;
+    }
+
+    Flight::redirect('/produits?success=' . rawurlencode('Produit supprime.'));
   }
 
   public static function produitDetail($id) {
@@ -29,10 +225,7 @@ class ProductController {
     }
 
     if ($produit === null) {
-      Flight::response()->status(404);
-      Flight::render('produits/DetailsProduit', [
-        'produit' => null
-      ]);
+      self::renderProductNotFound();
       return;
     }
 
@@ -44,4 +237,5 @@ class ProductController {
   public function commandeProduit(){
     Flight::render('produits/commandesProduits');
   }
+
 }
