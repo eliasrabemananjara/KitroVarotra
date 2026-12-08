@@ -1,0 +1,244 @@
+<?php
+class CommandeController
+{
+    private static function startSession(): void
+    {
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+    }
+
+    private static function readCart(): array
+    {
+        $cart = $_SESSION['panier'] ?? [];
+        if (!is_array($cart)) {
+            throw new RuntimeException('Le panier de la session est invalide.');
+        }
+
+        $normalizedCart = [];
+        foreach ($cart as $productId => $quantity) {
+            $id = filter_var((string) $productId, FILTER_VALIDATE_INT);
+            $amount = filter_var((string) $quantity, FILTER_VALIDATE_INT);
+            if ($id === false || $id < 1 || $amount === false || $amount < 1) {
+                throw new RuntimeException('Le panier contient une ligne invalide.');
+            }
+
+            $normalizedCart[$id] = $amount;
+        }
+
+        return $normalizedCart;
+    }
+
+    private static function renderCart(
+        array $cart,
+        string $error = '',
+        string $nom = '',
+        string $contact = ''
+    ): void {
+        $repository = new ProduitRepository(Flight::db());
+        $products = $repository->findByIds(array_keys($cart));
+        $items = [];
+        $total = 0;
+        $canConfirm = $cart !== [];
+
+        foreach ($cart as $productId => $quantity) {
+            if (!isset($products[$productId])) {
+                $items[] = [
+                    'id' => $productId,
+                    'nom' => 'Produit indisponible',
+                    'prix' => 0,
+                    'quantite' => $quantity,
+                    'sousTotal' => 0,
+                    'disponible' => false
+                ];
+                $canConfirm = false;
+                continue;
+            }
+
+            $product = $products[$productId];
+            $subtotal = (float) $product['prix'] * $quantity;
+            $items[] = [
+                'id' => (int) $product['id'],
+                'nom' => $product['nom'],
+                'prix' => (float) $product['prix'],
+                'quantite' => $quantity,
+                'sousTotal' => $subtotal,
+                'disponible' => true
+            ];
+            $total += $subtotal;
+        }
+
+        Flight::render('commande/panier', [
+            'items' => $items,
+            'total' => $total,
+            'canConfirm' => $canConfirm,
+            'error' => $error,
+            'nom' => $nom,
+            'contact' => $contact
+        ]);
+    }
+
+    public static function create(): void
+    {
+        $request = Flight::request();
+        $productId = filter_var(
+            (string) ($request->query->idProduit ?? ''),
+            FILTER_VALIDATE_INT
+        );
+
+        if ($productId === false || $productId < 1) {
+            Flight::redirect('/accueil?erreur=' . rawurlencode('Produit introuvable.'));
+            return;
+        }
+
+        $product = (new ProduitRepository(Flight::db()))->findById($productId);
+        if ($product === null) {
+            Flight::redirect('/accueil?erreur=' . rawurlencode('Produit introuvable.'));
+            return;
+        }
+
+        Flight::render('commande/createCommande', [
+            'produit' => $product,
+            'erreur' => ''
+        ]);
+    }
+
+    public static function addToCart(): void
+    {
+        $request = Flight::request();
+        $productId = filter_var(
+            (string) ($request->data->idProduit ?? ''),
+            FILTER_VALIDATE_INT
+        );
+        if ($productId === false || $productId < 1) {
+            Flight::redirect('/accueil?erreur=' . rawurlencode('Produit introuvable.'));
+            return;
+        }
+
+        $repository = new ProduitRepository(Flight::db());
+        $product = $repository->findById($productId);
+        if ($product === null) {
+            Flight::redirect('/accueil?erreur=' . rawurlencode('Produit introuvable.'));
+            return;
+        }
+
+        $quantity = filter_var(
+            (string) ($request->data->quantite ?? ''),
+            FILTER_VALIDATE_INT
+        );
+        if ($quantity === false || $quantity < 1) {
+            Flight::render('commande/createCommande', [
+                'produit' => $product,
+                'erreur' => 'La quantité doit être un nombre entier supérieur à zéro.'
+            ]);
+            return;
+        }
+
+        self::startSession();
+        $cart = self::readCart();
+        $cart[$productId] = ($cart[$productId] ?? 0) + $quantity;
+        $_SESSION['panier'] = $cart;
+
+        Flight::redirect('/panier');
+    }
+
+    public static function showCart(): void
+    {
+        self::startSession();
+        self::renderCart(self::readCart());
+    }
+
+    public static function removeFromCart(): void
+    {
+        self::startSession();
+        $request = Flight::request();
+        $productId = filter_var(
+            (string) ($request->data->idProduit ?? ''),
+            FILTER_VALIDATE_INT
+        );
+
+        if ($productId !== false && $productId > 0) {
+            $cart = self::readCart();
+            unset($cart[$productId]);
+            $_SESSION['panier'] = $cart;
+        }
+
+        Flight::redirect('/panier');
+    }
+
+    public static function confirm(): void
+    {
+        self::startSession();
+        $cart = self::readCart();
+        $request = Flight::request();
+        $nom = trim((string) ($request->data->nom ?? ''));
+        $contact = trim((string) ($request->data->contact ?? ''));
+
+        if ($cart === []) {
+            self::renderCart($cart, 'Le panier est vide.', $nom, $contact);
+            return;
+        }
+        if (mb_strlen($nom) < 2 || mb_strlen($nom) > 100) {
+            self::renderCart($cart, 'Le nom doit contenir entre 2 et 100 caractères.', $nom, $contact);
+            return;
+        }
+        if ($contact === '' || mb_strlen($contact) > 100) {
+            self::renderCart($cart, 'Le contact est obligatoire et ne doit pas dépasser 100 caractères.', $nom, $contact);
+            return;
+        }
+
+        $pdo = Flight::db();
+        $productRepository = new ProduitRepository($pdo);
+        $availableProducts = $productRepository->findByIds(array_keys($cart));
+        foreach ($cart as $productId => $quantity) {
+            if (!isset($availableProducts[$productId])) {
+                self::renderCart(
+                    $cart,
+                    'Un produit du panier n’est plus disponible. Supprimez-le avant de confirmer.',
+                    $nom,
+                    $contact
+                );
+                return;
+            }
+        }
+
+        try {
+            $commandeId = (new CommandeRepository(
+                $pdo,
+                new ClientRepository($pdo)
+            ))->createFromCart($nom, $contact, $cart);
+        } catch (PDOException $exception) {
+            error_log('Échec de création de commande : ' . $exception->getMessage());
+            self::renderCart(
+                $cart,
+                'La commande n’a pas pu être enregistrée. Le panier a été conservé.',
+                $nom,
+                $contact
+            );
+            return;
+        }
+
+        unset($_SESSION['panier']);
+        Flight::redirect('/listeCommande?created=' . $commandeId);
+    }
+
+    public static function list(): void
+    {
+        $request = Flight::request();
+        $createdId = filter_var(
+            (string) ($request->query->created ?? ''),
+            FILTER_VALIDATE_INT
+        );
+        $success = $createdId !== false && $createdId > 0
+            ? 'La commande #' . $createdId . ' a été créée avec le statut « En attente ».'
+            : '';
+
+        Flight::render('commande/listeCommande', [
+            'commandes' => (new CommandeRepository(
+                Flight::db(),
+                new ClientRepository(Flight::db())
+            ))->findAll(),
+            'success' => $success
+        ]);
+    }
+}
