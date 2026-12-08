@@ -1,6 +1,46 @@
 <?php
 class AuthController {
 
+  public static function showLogin() {
+    Flight::render('auth/login', [
+      'email' => '',
+      'error' => '',
+      'success' => ''
+    ]);
+  }
+
+  public static function postLogin() {
+    $req = Flight::request();
+    $email = trim((string)$req->data->email);
+    $password = (string)$req->data->password;
+    $error = '';
+    $success = '';
+
+    if ($email === '' || $password === '') {
+      $error = 'Veuillez renseigner votre adresse e-mail et votre mot de passe.';
+    } else {
+      $service = new UserService(new UserRepository(Flight::db()));
+      $user = $service->authenticate($email, $password);
+
+      if ($user === null) {
+        $error = 'Adresse e-mail ou mot de passe incorrect.';
+      } else {
+        if (session_status() === PHP_SESSION_NONE) {
+          session_start();
+        }
+        session_regenerate_id(true);
+        $_SESSION['user'] = $user;
+        $success = 'Connexion réussie. Bienvenue ' . $user['prenom'] . ' !';
+      }
+    }
+
+    Flight::render('auth/login', [
+      'email' => $email,
+      'error' => $error,
+      'success' => $success
+    ]);
+  }
+
   public static function showRegister() {
     Flight::render('auth/register', [
       'values' => ['nom'=>'','prenom'=>'','email'=>'','telephone'=>''],

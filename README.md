@@ -1,45 +1,26 @@
-# Mini squelette FlightPHP MVC – Validation AJAX (PHP 7 + Bootstrap)
-
-## Objectif
-
-- Formulaire d’inscription avec **validation AJAX** (endpoint JSON) + **soumission finale** (POST classique).
-- **Une seule source de vérité** des règles de validation côté serveur (`app/services/Validator.php`)..
+# KitroVarotra
 
 ## Prérequis
 
-- PHP 7.x
-- MySQL
-- Apache (XAMPP/WAMP/MAMP)
-- FlightPHP installé (recommandé via Composer)
+- PHP avec les extensions `pdo_sqlite` et `mbstring`
+- Les dépendances Composer
 
-## Installation Flight (option Composer)
+## Lancement
 
-1) Ouvrir un terminal dans le dossier du projet
-2) Installer les dépendances :
+Depuis la racine du projet, lancez :
 
 ```bash
-composer install
+php -S localhost:8000 -t public
 ```
 
-> Si vous êtes offline, vous pouvez préparer le dossier `vendor/` une fois en ligne et le copier sur les PCs des étudiants.
+Ouvrez ensuite `http://localhost:8000`. La base SQLite
+`database/fivarotanaKiraro.db` et les tables nécessaires sont initialisées
+automatiquement au premier lancement.
 
-## Configuration DB
+La page d’accueil affiche la connexion (`/` ou `/login`). Le formulaire
+d’inscription est accessible sur `/register`.
 
-- La base SQLite `database/fivarotanaKiraro.db` et ses tables sont créées automatiquement au lancement.
-- PHP doit disposer de l’extension `pdo_sqlite`.
-
-## Lancement (XAMPP)
-
-- Placez le projet dans `htdocs/` (ou équivalent).
-- Accès : `http://localhost/flight-mvc-validation-skeleton/public/register`
-
-## Routes
-
-- GET  /register                 -> page formulaire
-- POST /register                 -> inscription (revalide + insert)
-- POST /api/validate/register     -> validation AJAX (JSON)
-
-## Notes pédagogiques
-
-- AJAX améliore l’UX.
-- La sécurité reste côté serveur : `POST /register` **revalide toujours**.
+Les rôles et les comptes de démonstration de l’administrateur et du gestionnaire
+sont ajoutés automatiquement depuis `database/seed.sql`. Les mots de passe
+initiaux sont `Admin123!` et `Gestionnaire123!`. Ces comptes sont réservés au
+développement : changez leurs mots de passe avant toute mise en production.

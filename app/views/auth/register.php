@@ -7,7 +7,7 @@ function cls_invalid($errors, $field){ return ($errors[$field] ?? '') !== '' ? '
 <head>
   <meta charset="UTF-8">
   <title>Inscription</title>
-  <link rel="stylesheet" href="/flight-mvc-validation-skeleton/public/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/bootstrap.min.css">
 </head>
 <body class="bg-light">
 <div class="container mt-5">
@@ -18,7 +18,9 @@ function cls_invalid($errors, $field){ return ($errors[$field] ?? '') !== '' ? '
         <div class="card-body">
 
           <?php if (!empty($success)): ?>
-            <div class="alert alert-success">Inscription réussie ✅</div>
+            <div class="alert alert-success">
+              Inscription réussie. <a href="/login">Connectez-vous</a>.
+            </div>
           <?php endif; ?>
 
           <form id="registerForm" method="post" action="/register" novalidate>
@@ -63,7 +65,11 @@ function cls_invalid($errors, $field){ return ($errors[$field] ?? '') !== '' ? '
             <button class="btn btn-primary w-100" type="submit">S'inscrire</button>
           </form>
 
-          <script src="/flight-mvc-validation-skeleton/public/js/validation-ajax.js" defer></script>
+          <p class="text-center mt-3 mb-0">
+            Déjà inscrit ? <a href="/login">Se connecter</a>
+          </p>
+
+          <script src="/js/validation-ajax.js" defer></script>
         </div>
       </div>
     </div>

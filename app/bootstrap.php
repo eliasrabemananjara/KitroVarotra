@@ -18,6 +18,28 @@ Flight::register('db', 'PDO', array(
     }
 
     $pdo->exec($schema);
+
+    $userColumns = $pdo->query('PRAGMA table_info(user)')->fetchAll(PDO::FETCH_COLUMN, 1);
+    $columnsToAdd = [
+        'nom' => "VARCHAR(100) NOT NULL DEFAULT ''",
+        'prenom' => "VARCHAR(100) NOT NULL DEFAULT ''",
+        'telephone' => "VARCHAR(15) NOT NULL DEFAULT ''"
+    ];
+
+    foreach ($columnsToAdd as $column => $definition) {
+        if (!in_array($column, $userColumns, true)) {
+            $pdo->exec("ALTER TABLE user ADD COLUMN {$column} {$definition}");
+        }
+    }
+
+    $seedPath = __DIR__ . '/../database/seed.sql';
+    $seed = file_get_contents($seedPath);
+
+    if ($seed === false) {
+        throw new RuntimeException('Unable to read the SQLite database seed.');
+    }
+
+    $pdo->exec($seed);
 });
 
 Flight::db();
