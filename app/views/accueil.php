@@ -5,6 +5,6 @@
   <title>Accueil</title>
 </head>
 <body>
-  HELLO FLIGHT PHP
+  
 </body>
 </html>
