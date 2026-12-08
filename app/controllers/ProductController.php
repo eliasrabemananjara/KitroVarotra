@@ -1,5 +1,15 @@
 <?php
 class ProductController {
+  public static function index() {
+    $repository = new ProduitsRepository(Flight::db());
+    $request = Flight::request();
+
+    Flight::render('accueil', [
+      'produits' => $repository->findAllProducts(),
+      'erreur' => (string) ($request->query->erreur ?? '')
+    ]);
+  }
+
   public static function showList() {
     $repository = new ProduitsRepository(Flight::db());
     $produits = $repository->findAllProducts();

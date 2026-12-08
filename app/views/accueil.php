@@ -44,6 +44,10 @@
                 <?= number_format((float) $produit['prix'], 0, ',', ' ') ?> Ar
               </p>
               <a
+                class="btn btn-outline-secondary mb-2"
+                href="/detailsProduits/<?= (int) $produit['id'] ?>"
+              >Voir le détail</a>
+              <a
                 class="btn btn-primary"
                 href="/createCommande?idProduit=<?= (int) $produit['id'] ?>"
               >Commander</a>

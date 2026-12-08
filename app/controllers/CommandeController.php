@@ -35,7 +35,7 @@ class CommandeController
         string $nom = '',
         string $contact = ''
     ): void {
-        $repository = new ProduitRepository(Flight::db());
+        $repository = new ProduitsRepository(Flight::db());
         $products = $repository->findByIds(array_keys($cart));
         $items = [];
         $total = 0;
@@ -91,7 +91,7 @@ class CommandeController
             return;
         }
 
-        $product = (new ProduitRepository(Flight::db()))->findById($productId);
+        $product = (new ProduitsRepository(Flight::db()))->findById($productId);
         if ($product === null) {
             Flight::redirect('/accueil?erreur=' . rawurlencode('Produit introuvable.'));
             return;
@@ -115,7 +115,7 @@ class CommandeController
             return;
         }
 
-        $repository = new ProduitRepository(Flight::db());
+        $repository = new ProduitsRepository(Flight::db());
         $product = $repository->findById($productId);
         if ($product === null) {
             Flight::redirect('/accueil?erreur=' . rawurlencode('Produit introuvable.'));
@@ -188,7 +188,7 @@ class CommandeController
         }
 
         $pdo = Flight::db();
-        $productRepository = new ProduitRepository($pdo);
+        $productRepository = new ProduitsRepository($pdo);
         $availableProducts = $productRepository->findByIds(array_keys($cart));
         foreach ($cart as $productId => $quantity) {
             if (!isset($availableProducts[$productId])) {

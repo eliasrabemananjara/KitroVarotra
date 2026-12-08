@@ -24,9 +24,8 @@
                             <h2><?= htmlspecialchars($produit['nom'], ENT_QUOTES, 'UTF-8') ?></h2>
                             <p>Categorie : <?= htmlspecialchars($produit['categorie'], ENT_QUOTES, 'UTF-8') ?></p>
                             <p>Prix : <?= number_format((float) $produit['prix'], 2, ',', ' ') ?> Ar</p>
-                            <form action="/commandeProduits">
-                                <button type ="submit">Commander</button>
-                            </form>
+                            <a href="/detailsProduits/<?= (int) $produit['id'] ?>">Voir le détail</a>
+                            <a href="/createCommande?idProduit=<?= (int) $produit['id'] ?>">Commander</a>
                         </article>
                     </li>
                 <?php endforeach; ?>
