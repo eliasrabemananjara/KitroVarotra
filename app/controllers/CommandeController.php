@@ -51,7 +51,8 @@ class CommandeController
         array $cart,
         string $error = '',
         string $nom = '',
-        string $contact = ''
+        string $contact = '',
+        array $fieldErrors = []
     ): void {
         $repository = new ProduitsRepository(Flight::db());
         $products = $repository->findByIds(array_keys($cart));
@@ -91,6 +92,7 @@ class CommandeController
             'total' => $total,
             'canConfirm' => $canConfirm,
             'error' => $error,
+            'fieldErrors' => $fieldErrors,
             'nom' => $nom,
             'contact' => $contact
         ]);
@@ -117,7 +119,8 @@ class CommandeController
 
         Flight::render('commande/createCommande', [
             'produit' => $product,
-            'erreur' => ''
+            'erreurQuantite' => '',
+            'quantite' => '1'
         ]);
     }
 
@@ -140,14 +143,14 @@ class CommandeController
             return;
         }
 
-        $quantity = filter_var(
-            (string) ($request->data->quantite ?? ''),
-            FILTER_VALIDATE_INT
-        );
+        $quantityInput = $request->data->quantite ?? '';
+        $quantityValue = is_scalar($quantityInput) ? trim((string) $quantityInput) : '';
+        $quantity = filter_var($quantityValue, FILTER_VALIDATE_INT);
         if ($quantity === false || $quantity < 1) {
             Flight::render('commande/createCommande', [
                 'produit' => $product,
-                'erreur' => 'La quantité doit être un nombre entier supérieur à zéro.'
+                'erreurQuantite' => 'La quantité doit être un nombre entier supérieur à zéro.',
+                'quantite' => $quantityValue
             ]);
             return;
         }
@@ -163,24 +166,33 @@ class CommandeController
     public static function showCart(): void
     {
         self::startSession();
-        self::renderCart(self::readCart());
+        $request = Flight::request();
+        $error = self::queryString($request->query, 'erreur');
+        self::renderCart(self::readCart(), $error);
     }
 
     public static function removeFromCart(): void
     {
         self::startSession();
         $request = Flight::request();
-        $productId = filter_var(
-            (string) ($request->data->idProduit ?? ''),
-            FILTER_VALIDATE_INT
-        );
+        $productIdInput = $request->data->idProduit ?? '';
+        $productId = is_scalar($productIdInput)
+            ? filter_var((string) $productIdInput, FILTER_VALIDATE_INT)
+            : false;
 
-        if ($productId !== false && $productId > 0) {
-            $cart = self::readCart();
-            unset($cart[$productId]);
-            $_SESSION['panier'] = $cart;
+        if ($productId === false || $productId < 1) {
+            Flight::redirect('/panier?erreur=' . rawurlencode('Article introuvable dans le panier.'));
+            return;
         }
 
+        $cart = self::readCart();
+        if (!array_key_exists($productId, $cart)) {
+            Flight::redirect('/panier?erreur=' . rawurlencode('Cet article ne figure pas dans le panier.'));
+            return;
+        }
+
+        unset($cart[$productId]);
+        $_SESSION['panier'] = $cart;
         Flight::redirect('/panier');
     }
 
@@ -196,12 +208,15 @@ class CommandeController
             self::renderCart($cart, 'Le panier est vide.', $nom, $contact);
             return;
         }
+        $fieldErrors = ['nom' => '', 'contact' => ''];
         if (mb_strlen($nom) < 2 || mb_strlen($nom) > 100) {
-            self::renderCart($cart, 'Le nom doit contenir entre 2 et 100 caractères.', $nom, $contact);
-            return;
+            $fieldErrors['nom'] = 'Le nom doit contenir entre 2 et 100 caractères.';
         }
         if ($contact === '' || mb_strlen($contact) > 100) {
-            self::renderCart($cart, 'Le contact est obligatoire et ne doit pas dépasser 100 caractères.', $nom, $contact);
+            $fieldErrors['contact'] = 'Le contact est obligatoire et ne doit pas dépasser 100 caractères.';
+        }
+        if (count(array_filter($fieldErrors)) > 0) {
+            self::renderCart($cart, '', $nom, $contact, $fieldErrors);
             return;
         }
 

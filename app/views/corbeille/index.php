@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Corbeille</title>
   <link rel="stylesheet" href="/css/bootstrap.min.css">
+  <script src="/js/prevent-double-submit.js" defer></script>
 </head>
 <body class="bg-light">
 <main class="container py-4">
@@ -54,13 +55,14 @@
                 <td><?= number_format((float) $produit['prix'], 0, ',', ' ') ?> Ar</td>
                 <td><?= htmlspecialchars($produit['deleted_at'], ENT_QUOTES, 'UTF-8') ?></td>
                 <td class="text-nowrap">
-                  <form class="d-inline" method="post" action="/corbeille/produits/<?= (int) $produit['id'] ?>/restaurer">
+                  <form class="d-inline" method="post" action="/corbeille/produits/<?= (int) $produit['id'] ?>/restaurer" data-prevent-double-submit>
                     <button class="btn btn-sm btn-outline-primary" type="submit">Restaurer</button>
                   </form>
                   <form
                     class="d-inline"
                     method="post"
                     action="/corbeille/produits/<?= (int) $produit['id'] ?>/supprimer-definitivement"
+                    data-prevent-double-submit
                     onsubmit="return confirm('Supprimer définitivement ce produit ?');">
                     <button class="btn btn-sm btn-danger" type="submit">Supprimer définitivement</button>
                   </form>
@@ -101,13 +103,14 @@
                 <td><?= number_format((float) $commande['total'], 0, ',', ' ') ?> Ar</td>
                 <td><?= htmlspecialchars($commande['deleted_at'], ENT_QUOTES, 'UTF-8') ?></td>
                 <td class="text-nowrap">
-                  <form class="d-inline" method="post" action="/corbeille/commandes/<?= (int) $commande['id'] ?>/restaurer">
+                  <form class="d-inline" method="post" action="/corbeille/commandes/<?= (int) $commande['id'] ?>/restaurer" data-prevent-double-submit>
                     <button class="btn btn-sm btn-outline-primary" type="submit">Restaurer</button>
                   </form>
                   <form
                     class="d-inline"
                     method="post"
                     action="/corbeille/commandes/<?= (int) $commande['id'] ?>/supprimer-definitivement"
+                    data-prevent-double-submit
                     onsubmit="return confirm('Supprimer définitivement cette commande et ses lignes ?');">
                     <button class="btn btn-sm btn-danger" type="submit">Supprimer définitivement</button>
                   </form>
@@ -144,13 +147,14 @@
                 <td><?= (int) $client['nombreCommandes'] ?></td>
                 <td><?= htmlspecialchars($client['deleted_at'], ENT_QUOTES, 'UTF-8') ?></td>
                 <td class="text-nowrap">
-                  <form class="d-inline" method="post" action="/corbeille/clients/<?= (int) $client['id'] ?>/restaurer">
+                  <form class="d-inline" method="post" action="/corbeille/clients/<?= (int) $client['id'] ?>/restaurer" data-prevent-double-submit>
                     <button class="btn btn-sm btn-outline-primary" type="submit">Restaurer</button>
                   </form>
                   <form
                     class="d-inline"
                     method="post"
                     action="/corbeille/clients/<?= (int) $client['id'] ?>/supprimer-definitivement"
+                    data-prevent-double-submit
                     onsubmit="return confirm('Supprimer définitivement ce client ?');">
                     <button class="btn btn-sm btn-danger" type="submit">Supprimer définitivement</button>
                   </form>

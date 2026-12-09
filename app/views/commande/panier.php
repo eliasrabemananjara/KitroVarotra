@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Panier</title>
   <link rel="stylesheet" href="/css/bootstrap.min.css">
+  <script src="/js/prevent-double-submit.js" defer></script>
 </head>
 <body class="bg-light">
 <main class="container py-4">
@@ -39,7 +40,7 @@
               <td><?= (int) $item['quantite'] ?></td>
               <td><?= number_format($item['sousTotal'], 0, ',', ' ') ?> Ar</td>
               <td>
-                <form method="post" action="/panier/supprimer">
+                <form method="post" action="/panier/supprimer" data-prevent-double-submit>
                   <input type="hidden" name="idProduit" value="<?= (int) $item['id'] ?>">
                   <button class="btn btn-sm btn-outline-danger" type="submit">Retirer</button>
                 </form>
@@ -60,28 +61,31 @@
       <section class="card">
         <div class="card-body">
           <h2 class="h4">Informations du client</h2>
-          <form method="post" action="/commande/confirmer">
+          <form method="post" action="/commande/confirmer" data-prevent-double-submit>
             <div class="mb-3">
               <label class="form-label" for="nom">Nom</label>
               <input
-                class="form-control"
+                class="form-control <?= !empty($fieldErrors['nom']) ? 'is-invalid' : '' ?>"
                 id="nom"
                 name="nom"
+                minlength="2"
                 maxlength="100"
                 value="<?= htmlspecialchars($nom, ENT_QUOTES, 'UTF-8') ?>"
                 required
               >
+              <div class="invalid-feedback"><?= htmlspecialchars($fieldErrors['nom'] ?? '', ENT_QUOTES, 'UTF-8') ?></div>
             </div>
             <div class="mb-3">
               <label class="form-label" for="contact">Contact</label>
               <input
-                class="form-control"
+                class="form-control <?= !empty($fieldErrors['contact']) ? 'is-invalid' : '' ?>"
                 id="contact"
                 name="contact"
                 maxlength="100"
                 value="<?= htmlspecialchars($contact, ENT_QUOTES, 'UTF-8') ?>"
                 required
               >
+              <div class="invalid-feedback"><?= htmlspecialchars($fieldErrors['contact'] ?? '', ENT_QUOTES, 'UTF-8') ?></div>
             </div>
             <button class="btn btn-success" type="submit">Confirmer la commande</button>
           </form>

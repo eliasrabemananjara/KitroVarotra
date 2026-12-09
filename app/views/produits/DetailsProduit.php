@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Fiche produit</title>
     <link rel="stylesheet" href="/css/bootstrap.min.css">
+    <script src="/js/prevent-double-submit.js" defer></script>
 </head>
 <body class="bg-light">
     <main class="container py-4">
@@ -27,6 +28,7 @@
                     class="d-inline"
                     method="post"
                     action="/supprimerProduit/<?= (int) $produit['id'] ?>"
+                    data-prevent-double-submit
                     onsubmit="return confirm('Supprimer ce produit ?');">
                     <button class="btn btn-outline-danger" type="submit">Mettre à la corbeille</button>
                 </form>

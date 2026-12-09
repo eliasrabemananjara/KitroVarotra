@@ -24,6 +24,7 @@ $sortUrl = static function (string $column) use (
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Liste des commandes</title>
   <link rel="stylesheet" href="/css/bootstrap.min.css">
+  <script src="/js/prevent-double-submit.js" defer></script>
 </head>
 <body class="bg-light">
 <main class="container py-4">
@@ -129,16 +130,16 @@ $sortUrl = static function (string $column) use (
               <td><?= number_format((float) $commande['total'], 0, ',', ' ') ?> Ar</td>
               <td class="text-nowrap">
                 <?php if ($commande['statut'] === 'En attente'): ?>
-                  <form class="d-inline" method="post" action="/commande/<?= (int) $commande['id'] ?>/statut">
+                  <form class="d-inline" method="post" action="/commande/<?= (int) $commande['id'] ?>/statut" data-prevent-double-submit>
                     <input type="hidden" name="status" value="validee">
                     <button class="btn btn-sm btn-success" type="submit" aria-label="Valider la commande #<?= (int) $commande['id'] ?>">Valider</button>
                   </form>
-                  <form class="d-inline" method="post" action="/commande/<?= (int) $commande['id'] ?>/statut">
+                  <form class="d-inline" method="post" action="/commande/<?= (int) $commande['id'] ?>/statut" data-prevent-double-submit>
                     <input type="hidden" name="status" value="refusee">
                     <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Refuser la commande #<?= (int) $commande['id'] ?>">Refuser</button>
                   </form>
                 <?php endif; ?>
-                <form class="d-inline" method="post" action="/commande/<?= (int) $commande['id'] ?>/supprimer">
+                <form class="d-inline" method="post" action="/commande/<?= (int) $commande['id'] ?>/supprimer" data-prevent-double-submit>
                   <button class="btn btn-sm btn-outline-danger" type="submit">Mettre à la corbeille</button>
                 </form>
               </td>

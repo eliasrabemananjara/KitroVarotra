@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Clients</title>
   <link rel="stylesheet" href="/css/bootstrap.min.css">
+  <script src="/js/prevent-double-submit.js" defer></script>
 </head>
 <body class="bg-light">
 <main class="container py-4">
@@ -13,6 +14,7 @@
     <nav class="d-flex gap-2">
       <a class="btn btn-outline-secondary" href="/accueil">Accueil</a>
       <a class="btn btn-outline-secondary" href="/corbeille">Corbeille</a>
+      <a class="btn btn-primary" href="/clients/ajouter">Ajouter un client</a>
     </nav>
   </header>
 
@@ -32,7 +34,7 @@
           <tr>
             <th scope="col">Nom</th>
             <th scope="col">Contact</th>
-            <th scope="col">Action</th>
+            <th scope="col">Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -40,8 +42,9 @@
             <tr>
               <td><?= htmlspecialchars($client['nom'], ENT_QUOTES, 'UTF-8') ?></td>
               <td><?= htmlspecialchars($client['contact'], ENT_QUOTES, 'UTF-8') ?></td>
-              <td>
-                <form method="post" action="/clients/<?= (int) $client['id'] ?>/supprimer">
+              <td class="text-nowrap">
+                <a class="btn btn-sm btn-outline-primary" href="/clients/<?= (int) $client['id'] ?>/modifier">Modifier</a>
+                <form class="d-inline" method="post" action="/clients/<?= (int) $client['id'] ?>/supprimer" data-prevent-double-submit onsubmit="return confirm('Mettre ce client à la corbeille ?');">
                   <button class="btn btn-sm btn-outline-danger" type="submit">Mettre à la corbeille</button>
                 </form>
               </td>

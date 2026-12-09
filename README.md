@@ -32,7 +32,8 @@ attente » peut y être validée ou refusée; les commandes déjà traitées ne
 proposent plus ces actions.
 
 Les suppressions de produits, commandes et clients les déplacent vers la
-corbeille (`/corbeille`); la liste active des clients se trouve sur `/clients`.
+corbeille (`/corbeille`); la gestion des clients (liste, ajout, modification)
+se trouve sur `/clients`.
 Un utilisateur connecté peut restaurer ou supprimer définitivement un élément.
 La suppression définitive d'une commande supprime aussi ses lignes; un produit
 ou un client encore lié à une commande ne peut pas être supprimé définitivement.

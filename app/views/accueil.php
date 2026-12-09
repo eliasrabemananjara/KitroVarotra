@@ -45,7 +45,7 @@
       <section class="card h-100">
         <div class="card-body d-flex flex-column">
           <h2 class="h5 card-title">Clients</h2>
-          <p class="card-text">Consulter les clients liés aux commandes.</p>
+          <p class="card-text">Consulter et gérer les fiches des clients.</p>
           <a class="btn btn-outline-primary mt-auto" href="/clients">Voir les clients</a>
         </div>
       </section>

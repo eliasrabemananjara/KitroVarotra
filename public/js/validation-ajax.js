@@ -3,6 +3,8 @@ document.addEventListener("DOMContentLoaded", () => {
   if (!form) return;
 
   const statusBox = document.querySelector("#formStatus");
+  const submitButton = form.querySelector('button[type="submit"]');
+  let submitting = false;
 
   const map = {
     nom: { input: "#nom", err: "#nomError" },
@@ -73,20 +75,30 @@ document.addEventListener("DOMContentLoaded", () => {
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (submitting) return;
+    submitting = true;
+    if (submitButton) submitButton.disabled = true;
     clearFeedback();
 
+    let submitted = false;
     try {
       const data = await callValidate();
       applyServerResult(data);
 
       if (data.ok) {
         setStatus("success", "Validation OK ✅ Envoi en cours...");
+        submitted = true;
         form.submit();
       } else {
         setStatus("danger", "Veuillez corriger les erreurs.");
       }
     } catch (err) {
       setStatus("warning", err.message || "Une erreur est survenue.");
+    } finally {
+      if (!submitted) {
+        submitting = false;
+        if (submitButton) submitButton.disabled = false;
+      }
     }
   });
 
@@ -95,7 +107,9 @@ document.addEventListener("DOMContentLoaded", () => {
       try {
         const data = await callValidate();
         applyServerResult(data);
-      } catch (_) {}
+      } catch (_) {
+        setStatus("warning", "La validation n'a pas pu être effectuée.");
+      }
     });
   });
 });

@@ -21,6 +21,36 @@ class ClientRepository
         return (int) $this->pdo->lastInsertId();
     }
 
+    public function findActiveById(int $id): ?array
+    {
+        $statement = $this->pdo->prepare(
+            'SELECT id, nom, contact
+             FROM client
+             WHERE id = :id AND deleted_at IS NULL
+             LIMIT 1'
+        );
+        $statement->execute([':id' => $id]);
+        $client = $statement->fetch(PDO::FETCH_ASSOC);
+
+        return $client === false ? null : $client;
+    }
+
+    public function update(int $id, string $nom, string $contact): bool
+    {
+        $statement = $this->pdo->prepare(
+            'UPDATE client
+             SET nom = :nom, contact = :contact
+             WHERE id = :id AND deleted_at IS NULL'
+        );
+        $statement->execute([
+            ':id' => $id,
+            ':nom' => $nom,
+            ':contact' => $contact
+        ]);
+
+        return $statement->rowCount() > 0;
+    }
+
     public function findAllActive(): array
     {
         return $this->pdo->query(

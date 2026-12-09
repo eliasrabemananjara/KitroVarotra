@@ -3,7 +3,7 @@ class ProductController {
 
   private static function renderProductForm(
     array $values,
-    string $error = '',
+    array $errors = [],
     string $formAction = '/ajoutProduit',
     string $formTitle = 'Ajouter un produit',
     string $submitLabel = 'Enregistrer le produit'
@@ -12,7 +12,7 @@ class ProductController {
     Flight::render('produits/ajoutProduit', [
       'categories' => $repository->findAllCategories(),
       'values' => $values,
-      'error' => $error,
+      'errors' => $errors,
       'formAction' => $formAction,
       'formTitle' => $formTitle,
       'submitLabel' => $submitLabel
@@ -31,7 +31,13 @@ class ProductController {
     ];
   }
 
-  private static function validateProductForm(array $values, array $categories): string {
+  private static function validateProductForm(array $values, array $categories): array {
+    $errors = [
+      'idCategorie' => '',
+      'nom' => '',
+      'image' => '',
+      'prix' => ''
+    ];
     $categoryId = filter_var($values['idCategorie'], FILTER_VALIDATE_INT);
     $categoryIds = array_map(
       static function (array $category): int {
@@ -41,15 +47,15 @@ class ProductController {
     );
 
     if ($categoryId === false || !in_array($categoryId, $categoryIds, true)) {
-      return 'Veuillez choisir une categorie valide.';
+      $errors['idCategorie'] = 'Veuillez choisir une catégorie valide.';
     }
 
     if ($values['nom'] === '' || mb_strlen($values['nom'], 'UTF-8') > 100) {
-      return 'Le nom du produit est obligatoire et ne doit pas depasser 100 caracteres.';
+      $errors['nom'] = 'Le nom est obligatoire et ne doit pas dépasser 100 caractères.';
     }
 
     if ($values['image'] === '' || mb_strlen($values['image'], 'UTF-8') > 255) {
-      return 'Le champ image est obligatoire et ne doit pas depasser 255 caracteres.';
+      $errors['image'] = 'L’image est obligatoire et ne doit pas dépasser 255 caractères.';
     }
 
     if (
@@ -57,10 +63,10 @@ class ProductController {
       || (float) $values['prix'] <= 0
       || (float) $values['prix'] > 99999999.99
     ) {
-      return 'Le prix doit etre un nombre positif avec au maximum deux decimales.';
+      $errors['prix'] = 'Le prix doit être positif, avec au maximum deux décimales.';
     }
 
-    return '';
+    return $errors;
   }
 
   private static function renderProductNotFound(): void {
@@ -133,9 +139,9 @@ class ProductController {
     $values = self::readProductFormValues();
     $repository = new ProduitsRepository(Flight::db());
     $categories = $repository->findAllCategories();
-    $error = self::validateProductForm($values, $categories);
-    if ($error !== '') {
-      self::renderProductForm($values, $error);
+    $errors = self::validateProductForm($values, $categories);
+    if (count(array_filter($errors)) > 0) {
+      self::renderProductForm($values, $errors);
       return;
     }
 
@@ -173,7 +179,7 @@ class ProductController {
         'prix' => (string) $produit['prix'],
         'description' => $produit['description'] ?? ''
       ],
-      '',
+      [],
       '/modifierProduit/' . $id,
       'Modifier un produit',
       'Enregistrer les modifications'
@@ -195,11 +201,11 @@ class ProductController {
 
     $values = self::readProductFormValues();
     $categories = $repository->findAllCategories();
-    $error = self::validateProductForm($values, $categories);
-    if ($error !== '') {
+    $errors = self::validateProductForm($values, $categories);
+    if (count(array_filter($errors)) > 0) {
       self::renderProductForm(
         $values,
-        $error,
+        $errors,
         '/modifierProduit/' . $id,
         'Modifier un produit',
         'Enregistrer les modifications'

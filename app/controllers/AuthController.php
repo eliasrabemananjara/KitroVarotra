@@ -21,6 +21,7 @@ class AuthController {
   public static function showLogin() {
     Flight::render('auth/login', [
       'email' => '',
+      'errors' => ['email' => '', 'password' => ''],
       'error' => '',
       'success' => ''
     ]);
@@ -30,12 +31,21 @@ class AuthController {
     $req = Flight::request();
     $email = trim((string)$req->data->email);
     $password = (string)$req->data->password;
+    $errors = ['email' => '', 'password' => ''];
     $error = '';
     $success = '';
 
-    if ($email === '' || $password === '') {
-      $error = 'Veuillez renseigner votre adresse e-mail et votre mot de passe.';
-    } else {
+    if ($email === '') {
+      $errors['email'] = 'Veuillez renseigner votre adresse e-mail.';
+    } elseif (strlen($email) > 100 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+      $errors['email'] = 'Veuillez saisir une adresse e-mail valide.';
+    }
+
+    if ($password === '') {
+      $errors['password'] = 'Veuillez renseigner votre mot de passe.';
+    }
+
+    if ($errors['email'] === '' && $errors['password'] === '') {
       $service = new UserService(new UserRepository(Flight::db()));
       $user = $service->authenticate($email, $password);
 
@@ -54,6 +64,7 @@ class AuthController {
 
     Flight::render('auth/login', [
       'email' => $email,
+      'errors' => $errors,
       'error' => $error,
       'success' => $success
     ]);

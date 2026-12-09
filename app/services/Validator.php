@@ -21,10 +21,14 @@ class Validator {
     $password = (string)($input['password'] ?? '');
     $confirm  = (string)($input['confirm_password'] ?? '');
 
-    if (mb_strlen($values['nom']) < 2) $errors['nom'] = "Le nom doit contenir au moins 2 caractères.";
-    if (mb_strlen($values['prenom']) < 2) $errors['prenom'] = "Le prénom doit contenir au moins 2 caractères.";
+    if (mb_strlen($values['nom']) < 2 || mb_strlen($values['nom']) > 100)
+      $errors['nom'] = "Le nom doit contenir entre 2 et 100 caractères.";
+    if (mb_strlen($values['prenom']) < 2 || mb_strlen($values['prenom']) > 100)
+      $errors['prenom'] = "Le prénom doit contenir entre 2 et 100 caractères.";
 
     if ($values['email'] === '') $errors['email'] = "L'email est obligatoire.";
+    elseif (mb_strlen($values['email']) > 100)
+      $errors['email'] = "L'email ne doit pas dépasser 100 caractères.";
     elseif (!filter_var($values['email'], FILTER_VALIDATE_EMAIL))
       $errors['email'] = "L'email n'est pas valide (ex: nom@domaine.com).";
 
