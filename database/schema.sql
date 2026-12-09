@@ -42,14 +42,23 @@ CREATE TABLE IF NOT EXISTS produit (
         FOREIGN KEY (idCategorie) REFERENCES categorie(id)
 );
 
+CREATE TABLE IF NOT EXISTS statutCommande (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    code VARCHAR(30) NOT NULL UNIQUE,
+    libelle VARCHAR(50) NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS commande (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     idClient INTEGER NOT NULL,
     dateCommande TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    statut VARCHAR(50) NOT NULL,
+    idStatut INTEGER NOT NULL,
 
     CONSTRAINT fk_client
-        FOREIGN KEY (idClient) REFERENCES client(id)
+        FOREIGN KEY (idClient) REFERENCES client(id),
+
+    CONSTRAINT fk_statut_commande
+        FOREIGN KEY (idStatut) REFERENCES statutCommande(id)
 );
 
 CREATE TABLE IF NOT EXISTS ligneCommande (
@@ -57,6 +66,7 @@ CREATE TABLE IF NOT EXISTS ligneCommande (
     idCommande INTEGER NOT NULL,
     idProduit INTEGER NOT NULL,
     quantite INTEGER NOT NULL,
+    prixUnitaire DECIMAL(10, 2) NOT NULL,
 
     CONSTRAINT fk_commande
         FOREIGN KEY (idCommande) REFERENCES commande(id),

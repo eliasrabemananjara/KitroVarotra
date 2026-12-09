@@ -29,5 +29,6 @@ Flight::route('POST /panier/ajouter', ['CommandeController', 'addToCart']);
 Flight::route('GET /panier', ['CommandeController', 'showCart']);
 Flight::route('POST /panier/supprimer', ['CommandeController', 'removeFromCart']);
 Flight::route('POST /commande/confirmer', ['CommandeController', 'confirm']);
+Flight::route('POST /commande/@id/statut', ['CommandeController', 'updateStatus']);
 Flight::route('GET /listeCommande', ['CommandeController', 'list']);
 Flight::route('GET /ajoutProduit', ['ProductController', 'showFormProduit']);

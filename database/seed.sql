@@ -14,6 +14,18 @@ INSERT INTO role (roleType)
 SELECT 'Gestionnaire'
 WHERE NOT EXISTS (SELECT 1 FROM role WHERE roleType = 'Gestionnaire');
 
+INSERT INTO statutCommande (code, libelle)
+SELECT 'en_attente', 'En attente'
+WHERE NOT EXISTS (SELECT 1 FROM statutCommande WHERE code = 'en_attente');
+
+INSERT INTO statutCommande (code, libelle)
+SELECT 'validee', 'Validée'
+WHERE NOT EXISTS (SELECT 1 FROM statutCommande WHERE code = 'validee');
+
+INSERT INTO statutCommande (code, libelle)
+SELECT 'refusee', 'Refusée'
+WHERE NOT EXISTS (SELECT 1 FROM statutCommande WHERE code = 'refusee');
+
 INSERT OR IGNORE INTO user (username, email, password, nom, prenom, telephone, idRole)
 SELECT
     'Administrateur',

@@ -35,6 +35,9 @@ $sortUrl = static function (string $column) use (
   <?php if (!empty($success)): ?>
     <div class="alert alert-success" role="status"><?= htmlspecialchars($success, ENT_QUOTES, 'UTF-8') ?></div>
   <?php endif; ?>
+  <?php if (!empty($erreur)): ?>
+    <div class="alert alert-danger" role="alert"><?= htmlspecialchars($erreur, ENT_QUOTES, 'UTF-8') ?></div>
+  <?php endif; ?>
 
   <form class="row g-3 align-items-end mb-4" method="get" action="/listeCommande" data-filter-form>
     <input type="hidden" name="sort" value="<?= htmlspecialchars($sort, ENT_QUOTES, 'UTF-8') ?>">
@@ -108,6 +111,7 @@ $sortUrl = static function (string $column) use (
             <th scope="col" aria-sort="<?= $sort === 'total' ? ($direction === 'asc' ? 'ascending' : 'descending') : 'none' ?>">
               <a href="<?= htmlspecialchars($sortUrl('total'), ENT_QUOTES, 'UTF-8') ?>">Total<?= $sort === 'total' ? ($direction === 'asc' ? ' &uarr;' : ' &darr;') : '' ?></a>
             </th>
+            <th scope="col">Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -120,6 +124,20 @@ $sortUrl = static function (string $column) use (
               <td><?= htmlspecialchars($commande['statut'], ENT_QUOTES, 'UTF-8') ?></td>
               <td><?= (int) $commande['nombreProduits'] ?></td>
               <td><?= number_format((float) $commande['total'], 0, ',', ' ') ?> Ar</td>
+              <td class="text-nowrap">
+                <?php if ($commande['statut'] === 'En attente'): ?>
+                  <form class="d-inline" method="post" action="/commande/<?= (int) $commande['id'] ?>/statut">
+                    <input type="hidden" name="status" value="validee">
+                    <button class="btn btn-sm btn-success" type="submit" aria-label="Valider la commande #<?= (int) $commande['id'] ?>">Valider</button>
+                  </form>
+                  <form class="d-inline" method="post" action="/commande/<?= (int) $commande['id'] ?>/statut">
+                    <input type="hidden" name="status" value="refusee">
+                    <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Refuser la commande #<?= (int) $commande['id'] ?>">Refuser</button>
+                  </form>
+                <?php else: ?>
+                  <span class="text-muted">Aucune action</span>
+                <?php endif; ?>
+              </td>
             </tr>
           <?php endforeach; ?>
         </tbody>

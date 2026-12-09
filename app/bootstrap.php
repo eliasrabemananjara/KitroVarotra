@@ -76,6 +76,155 @@ function migrateCommandeClient(PDO $pdo): void
     }
 }
 
+function migrateCommandeStatus(PDO $pdo): void
+{
+    $columns = $pdo->query('PRAGMA table_info(commande)')->fetchAll(PDO::FETCH_COLUMN, 1);
+    if (in_array('idStatut', $columns, true)) {
+        return;
+    }
+    if (!in_array('statut', $columns, true) || !in_array('idClient', $columns, true)) {
+        throw new RuntimeException('The commande table cannot be migrated to status identifiers.');
+    }
+
+    $statusCodes = [
+        'en attente' => 'en_attente',
+        'en_attente' => 'en_attente',
+        'validée' => 'validee',
+        'validé' => 'validee',
+        'valider' => 'validee',
+        'refusée' => 'refusee',
+        'refusé' => 'refusee',
+        'refuser' => 'refusee'
+    ];
+    $statusIds = $pdo->query(
+        'SELECT code, id FROM statutCommande'
+    )->fetchAll(PDO::FETCH_KEY_PAIR);
+    $commands = $pdo->query(
+        'SELECT id, idClient, dateCommande, statut FROM commande'
+    )->fetchAll(PDO::FETCH_ASSOC);
+    $migratedCommands = [];
+
+    foreach ($commands as $command) {
+        $statusLabel = mb_strtolower(trim((string) $command['statut']), 'UTF-8');
+        $statusCode = $statusCodes[$statusLabel] ?? null;
+        if ($statusCode === null || !isset($statusIds[$statusCode])) {
+            throw new RuntimeException(
+                'Cannot migrate an order with unknown status: ' . $command['statut']
+            );
+        }
+
+        $migratedCommands[] = [
+            'id' => $command['id'],
+            'idClient' => $command['idClient'],
+            'dateCommande' => $command['dateCommande'],
+            'idStatut' => (int) $statusIds[$statusCode]
+        ];
+    }
+
+    $pdo->exec('PRAGMA foreign_keys = OFF');
+
+    try {
+        $pdo->beginTransaction();
+        $pdo->exec(
+            'CREATE TABLE commande_new (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                idClient INTEGER NOT NULL,
+                dateCommande TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                idStatut INTEGER NOT NULL,
+                CONSTRAINT fk_client FOREIGN KEY (idClient) REFERENCES client(id),
+                CONSTRAINT fk_statut_commande FOREIGN KEY (idStatut) REFERENCES statutCommande(id)
+            )'
+        );
+        $insertCommand = $pdo->prepare(
+            'INSERT INTO commande_new (id, idClient, dateCommande, idStatut)
+             VALUES (:id, :idClient, :dateCommande, :idStatut)'
+        );
+        foreach ($migratedCommands as $command) {
+            $insertCommand->execute([
+                ':id' => $command['id'],
+                ':idClient' => $command['idClient'],
+                ':dateCommande' => $command['dateCommande'],
+                ':idStatut' => $command['idStatut']
+            ]);
+        }
+
+        $pdo->exec('DROP TABLE commande');
+        $pdo->exec('ALTER TABLE commande_new RENAME TO commande');
+        $pdo->commit();
+    } catch (Throwable $exception) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+
+        throw $exception;
+    } finally {
+        $pdo->exec('PRAGMA foreign_keys = ON');
+    }
+}
+
+function migrateCommandeLinePrice(PDO $pdo): void
+{
+    $columns = $pdo->query('PRAGMA table_info(ligneCommande)')->fetchAll(PDO::FETCH_COLUMN, 1);
+    if (in_array('prixUnitaire', $columns, true)) {
+        return;
+    }
+
+    $lines = $pdo->query(
+        'SELECT lc.id, lc.idCommande, lc.idProduit, lc.quantite, p.prix AS prixUnitaire
+         FROM ligneCommande lc
+         LEFT JOIN produit p ON p.id = lc.idProduit'
+    )->fetchAll(PDO::FETCH_ASSOC);
+    foreach ($lines as $line) {
+        if ($line['prixUnitaire'] === null) {
+            throw new RuntimeException(
+                'Cannot migrate an order line because its product does not exist.'
+            );
+        }
+    }
+
+    $pdo->exec('PRAGMA foreign_keys = OFF');
+
+    try {
+        $pdo->beginTransaction();
+        $pdo->exec(
+            'CREATE TABLE ligneCommande_new (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                idCommande INTEGER NOT NULL,
+                idProduit INTEGER NOT NULL,
+                quantite INTEGER NOT NULL,
+                prixUnitaire DECIMAL(10, 2) NOT NULL,
+                CONSTRAINT fk_commande FOREIGN KEY (idCommande) REFERENCES commande(id),
+                CONSTRAINT fk_produit FOREIGN KEY (idProduit) REFERENCES produit(id)
+            )'
+        );
+        $insertLine = $pdo->prepare(
+            'INSERT INTO ligneCommande_new (id, idCommande, idProduit, quantite, prixUnitaire)
+             VALUES (:id, :idCommande, :idProduit, :quantite, :prixUnitaire)'
+        );
+        foreach ($lines as $line) {
+            $insertLine->execute([
+                ':id' => $line['id'],
+                ':idCommande' => $line['idCommande'],
+                ':idProduit' => $line['idProduit'],
+                ':quantite' => $line['quantite'],
+                ':prixUnitaire' => $line['prixUnitaire']
+            ]);
+        }
+
+        $pdo->exec('DROP TABLE ligneCommande');
+        $pdo->exec('ALTER TABLE ligneCommande_new RENAME TO ligneCommande');
+        $pdo->commit();
+    } catch (Throwable $exception) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+
+        throw $exception;
+    } finally {
+        $pdo->exec('PRAGMA foreign_keys = ON');
+    }
+}
+
 Flight::register('db', 'PDO', array(
     'sqlite:' . DB_PATH,
     null,
@@ -117,6 +266,8 @@ Flight::register('db', 'PDO', array(
     }
 
     $pdo->exec($seed);
+    migrateCommandeStatus($pdo);
+    migrateCommandeLinePrice($pdo);
 });
 
 Flight::db();

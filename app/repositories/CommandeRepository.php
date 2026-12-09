@@ -26,25 +26,44 @@ class CommandeRepository
 
         try {
             $clientId = $this->clientRepository->create($nom, $contact);
+            $statusStatement = $this->pdo->prepare(
+                'SELECT id FROM statutCommande WHERE code = :code'
+            );
+            $statusStatement->execute([':code' => 'en_attente']);
+            $statusId = $statusStatement->fetchColumn();
+            if ($statusId === false) {
+                throw new RuntimeException('Le statut « En attente » n’est pas initialisé.');
+            }
+
             $statement = $this->pdo->prepare(
-                'INSERT INTO commande (idClient, statut)
-                 VALUES (:idClient, :statut)'
+                'INSERT INTO commande (idClient, idStatut)
+                 VALUES (:idClient, :idStatut)'
             );
             $statement->execute([
                 ':idClient' => $clientId,
-                ':statut' => 'En attente'
+                ':idStatut' => (int) $statusId
             ]);
             $commandeId = (int) $this->pdo->lastInsertId();
 
+            $productPriceStatement = $this->pdo->prepare(
+                'SELECT prix FROM produit WHERE id = :id'
+            );
             $lineStatement = $this->pdo->prepare(
-                'INSERT INTO ligneCommande (idCommande, idProduit, quantite)
-                 VALUES (:idCommande, :idProduit, :quantite)'
+                'INSERT INTO ligneCommande (idCommande, idProduit, quantite, prixUnitaire)
+                 VALUES (:idCommande, :idProduit, :quantite, :prixUnitaire)'
             );
             foreach ($items as $productId => $quantity) {
+                $productPriceStatement->execute([':id' => (int) $productId]);
+                $unitPrice = $productPriceStatement->fetchColumn();
+                if ($unitPrice === false) {
+                    throw new RuntimeException('Un produit du panier n’est plus disponible.');
+                }
+
                 $lineStatement->execute([
                     ':idCommande' => $commandeId,
                     ':idProduit' => (int) $productId,
-                    ':quantite' => (int) $quantity
+                    ':quantite' => (int) $quantity,
+                    ':prixUnitaire' => (float) $unitPrice
                 ]);
             }
 
@@ -74,7 +93,7 @@ class CommandeRepository
             'dateCommande' => 'c.dateCommande',
             'nomClient' => 'cl.nom',
             'contactClient' => 'cl.contact',
-            'statut' => 'c.statut',
+            'statut' => 'sc.libelle',
             'nombreProduits' => 'nombreProduits',
             'total' => 'total'
         ];
@@ -87,7 +106,7 @@ class CommandeRepository
             $conditions[] = "(CAST(c.id AS TEXT) LIKE :searchId
                 OR cl.nom LIKE :searchName
                 OR cl.contact LIKE :searchContact
-                OR c.statut LIKE :searchStatus
+                OR sc.libelle LIKE :searchStatus
                 OR EXISTS (
                     SELECT 1
                     FROM ligneCommande AS searchLine
@@ -104,7 +123,7 @@ class CommandeRepository
         }
 
         if ($status !== '') {
-            $conditions[] = 'c.statut = :status';
+            $conditions[] = 'sc.libelle = :status';
             $parameters[':status'] = $status;
         }
         if ($dateFrom !== '') {
@@ -118,15 +137,15 @@ class CommandeRepository
 
         $where = $conditions === [] ? '' : 'WHERE ' . implode(' AND ', $conditions);
         $statement = $this->pdo->prepare(
-            "SELECT c.id, c.dateCommande, c.statut,
+            "SELECT c.id, c.dateCommande, sc.libelle AS statut,
                     cl.nom AS nomClient, cl.contact AS contactClient,
                     COUNT(lc.id) AS nombreLignes,
                     COALESCE(SUM(lc.quantite), 0) AS nombreProduits,
-                    COALESCE(SUM(lc.quantite * p.prix), 0) AS total
+                    COALESCE(SUM(lc.quantite * lc.prixUnitaire), 0) AS total
              FROM commande c
              INNER JOIN client cl ON cl.id = c.idClient
+             INNER JOIN statutCommande sc ON sc.id = c.idStatut
              LEFT JOIN ligneCommande lc ON lc.idCommande = c.id
-             LEFT JOIN produit p ON p.id = lc.idProduit
              {$where}
              GROUP BY c.id
              ORDER BY {$sortColumn} {$sortDirection}, c.id DESC"
@@ -139,7 +158,36 @@ class CommandeRepository
     public function findStatuses(): array
     {
         return $this->pdo->query(
-            'SELECT DISTINCT statut FROM commande ORDER BY statut'
+            'SELECT libelle FROM statutCommande ORDER BY id'
         )->fetchAll(PDO::FETCH_COLUMN);
+    }
+
+    public function updatePendingStatus(int $orderId, string $statusCode): bool
+    {
+        if (!in_array($statusCode, ['validee', 'refusee'], true)) {
+            throw new InvalidArgumentException('Le statut demandé n’est pas autorisé.');
+        }
+
+        $statusStatement = $this->pdo->prepare(
+            'SELECT id FROM statutCommande WHERE code = :code'
+        );
+        $statusStatement->execute([':code' => $statusCode]);
+        $statusId = $statusStatement->fetchColumn();
+        if ($statusId === false) {
+            throw new RuntimeException('Le statut demandé n’est pas initialisé.');
+        }
+
+        $statement = $this->pdo->prepare(
+            "UPDATE commande
+             SET idStatut = :idStatut
+             WHERE id = :id
+               AND idStatut = (SELECT id FROM statutCommande WHERE code = 'en_attente')"
+        );
+        $statement->execute([
+            ':idStatut' => (int) $statusId,
+            ':id' => $orderId
+        ]);
+
+        return $statement->rowCount() === 1;
     }
 }

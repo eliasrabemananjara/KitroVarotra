@@ -240,6 +240,33 @@ class CommandeController
         Flight::redirect('/listeCommande?created=' . $commandeId);
     }
 
+    public static function updateStatus($id): void
+    {
+        $orderId = filter_var((string) $id, FILTER_VALIDATE_INT);
+        if ($orderId === false || $orderId < 1) {
+            Flight::redirect('/listeCommande?erreur=' . rawurlencode('Commande introuvable.'));
+            return;
+        }
+
+        $request = Flight::request();
+        $statusCode = self::queryString($request->data, 'status');
+        if (!in_array($statusCode, ['validee', 'refusee'], true)) {
+            Flight::redirect('/listeCommande?erreur=' . rawurlencode('Statut demandé invalide.'));
+            return;
+        }
+
+        $pdo = Flight::db();
+        $repository = new CommandeRepository($pdo, new ClientRepository($pdo));
+        if (!$repository->updatePendingStatus($orderId, $statusCode)) {
+            Flight::redirect('/listeCommande?erreur=' . rawurlencode(
+                'Cette commande est introuvable ou a déjà été traitée.'
+            ));
+            return;
+        }
+
+        Flight::redirect('/listeCommande?updated=' . $orderId . '&status=' . rawurlencode($statusCode));
+    }
+
     public static function list(): void
     {
         $request = Flight::request();
@@ -252,6 +279,18 @@ class CommandeController
         $success = $createdId !== false && $createdId > 0
             ? 'La commande #' . $createdId . ' a été créée avec le statut « En attente ».'
             : '';
+        $updatedId = filter_var(
+            self::queryString($request->query, 'updated'),
+            FILTER_VALIDATE_INT
+        );
+        $updatedCode = self::queryString($request->query, 'status');
+        $updatedLabel = [
+            'validee' => 'validée',
+            'refusee' => 'refusée'
+        ][$updatedCode] ?? '';
+        if ($success === '' && $updatedId !== false && $updatedId > 0 && $updatedLabel !== '') {
+            $success = 'La commande #' . $updatedId . ' a été ' . $updatedLabel . '.';
+        }
         $search = mb_substr(self::queryString($request->query, 'search'), 0, 100, 'UTF-8');
         $status = mb_substr(self::queryString($request->query, 'status'), 0, 50, 'UTF-8');
         $dateFrom = self::validDate(self::queryString($request->query, 'date_from'));
@@ -284,7 +323,8 @@ class CommandeController
             'dateTo' => $dateTo,
             'sort' => $sort,
             'direction' => $direction,
-            'success' => $success
+            'success' => $success,
+            'erreur' => self::queryString($request->query, 'erreur')
         ]);
     }
 }
