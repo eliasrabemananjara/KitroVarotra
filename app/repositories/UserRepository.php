@@ -11,13 +11,29 @@ class UserRepository {
 
   public function findByEmail($email) {
     $st = $this->pdo->prepare("
-      SELECT id, email, password, nom, prenom
-      FROM user
-      WHERE email = ?
+      SELECT u.id, u.email, u.password, u.nom, u.prenom, u.idRole,
+             r.roleType
+      FROM user u
+      INNER JOIN role r ON r.id = u.idRole
+      WHERE u.email = ?
       LIMIT 1
     ");
     $st->execute([(string)$email]);
     return $st->fetch();
+  }
+
+  public function findRoleByUserId(int $userId): ?string {
+    $st = $this->pdo->prepare("
+      SELECT r.roleType
+      FROM user u
+      INNER JOIN role r ON r.id = u.idRole
+      WHERE u.id = ?
+      LIMIT 1
+    ");
+    $st->execute([$userId]);
+    $role = $st->fetchColumn();
+
+    return $role === false ? null : (string)$role;
   }
 
   public function create($nom, $prenom, $email, $hash, $telephone) {

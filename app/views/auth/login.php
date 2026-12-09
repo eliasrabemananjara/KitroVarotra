@@ -56,9 +56,14 @@
             <button class="btn btn-primary w-100" type="submit">Se connecter</button>
           </form>
 
-          <p class="text-center mt-3 mb-0">
-            Pas encore de compte ? <a href="/register">Créer un compte</a>
-          </p>
+          <div class="d-grid mt-3">
+            <a class="btn btn-outline-secondary" href="/produits">Voir en tant que visiteur</a>
+          </div>
+          <?php if (AuthController::can('users.create')): ?>
+            <p class="text-center mt-2 mb-0">
+              <a href="/register">Créer un compte utilisateur</a>
+            </p>
+          <?php endif; ?>
         </div>
       </div>
     </div>

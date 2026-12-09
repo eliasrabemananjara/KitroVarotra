@@ -83,6 +83,10 @@ class ProductController {
   }
 
   public static function index() {
+    if (!AuthController::requirePermission('home.view')) {
+      return;
+    }
+
     Flight::render('accueil');
   }
 
@@ -126,6 +130,10 @@ class ProductController {
   }
 
   public static function showFormProduit(): void {
+    if (!AuthController::requirePermission('products.create')) {
+      return;
+    }
+
     self::renderProductForm([
       'idCategorie' => '',
       'nom' => '',
@@ -136,6 +144,10 @@ class ProductController {
   }
 
   public static function storeProduit(): void {
+    if (!AuthController::requirePermission('products.create')) {
+      return;
+    }
+
     $values = self::readProductFormValues();
     $repository = new ProduitsRepository(Flight::db());
     $categories = $repository->findAllCategories();
@@ -158,6 +170,10 @@ class ProductController {
   }
 
   public static function showEditForm($id): void {
+    if (!AuthController::requirePermission('products.update')) {
+      return;
+    }
+
     $id = filter_var($id, FILTER_VALIDATE_INT);
     if ($id === false || $id < 1) {
       self::renderProductNotFound();
@@ -187,6 +203,10 @@ class ProductController {
   }
 
   public static function updateProduit($id): void {
+    if (!AuthController::requirePermission('products.update')) {
+      return;
+    }
+
     $id = filter_var($id, FILTER_VALIDATE_INT);
     if ($id === false || $id < 1) {
       self::renderProductNotFound();
@@ -226,7 +246,7 @@ class ProductController {
   }
 
   public static function deleteProduit($id): void {
-    if (!AuthController::requireLogin()) {
+    if (!AuthController::requirePermission('products.delete')) {
       return;
     }
 

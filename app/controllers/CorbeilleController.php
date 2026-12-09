@@ -17,7 +17,7 @@ class CorbeilleController
 
     public static function index(): void
     {
-        if (!AuthController::requireLogin()) {
+        if (!AuthController::requirePermission('trash.view')) {
             return;
         }
 
@@ -40,7 +40,7 @@ class CorbeilleController
 
     public static function restore($type, $id): void
     {
-        if (!AuthController::requireLogin()) {
+        if (!AuthController::requirePermission('trash.restore')) {
             return;
         }
         if (!is_string($type) || !in_array($type, ['produits', 'commandes', 'clients'], true)) {
@@ -76,7 +76,7 @@ class CorbeilleController
 
     public static function permanentlyDelete($type, $id): void
     {
-        if (!AuthController::requireLogin()) {
+        if (!AuthController::requirePermission('trash.delete')) {
             return;
         }
         if (!is_string($type) || !in_array($type, ['produits', 'commandes', 'clients'], true)) {

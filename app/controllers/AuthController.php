@@ -1,17 +1,110 @@
 <?php
 class AuthController {
 
-  public static function requireLogin(): bool {
+  private static $roleLoaded = false;
+  private static $currentRole = null;
+
+  private static function permissionMap(): array {
+    return [
+      'Visiteur' => ['products.view'],
+      'Administrateur' => ['*'],
+      'Gestionnaire' => [
+        'home.view',
+        'products.view', 'products.create', 'products.update', 'products.delete',
+        'clients.view', 'clients.create', 'clients.update', 'clients.delete',
+        'orders.view', 'orders.create', 'orders.update', 'orders.status', 'orders.delete',
+        'trash.view', 'trash.restore', 'trash.delete',
+        'users.view', 'roles.view', 'dashboard.view'
+      ],
+      'Utilisateur' => [
+        'home.view',
+        'products.view',
+        'clients.view', 'clients.create', 'clients.update',
+        'orders.view', 'orders.create', 'orders.update',
+        'personal_dashboard.view'
+      ]
+    ];
+  }
+
+  private static function currentRole(): ?string {
+    if (self::$roleLoaded) {
+      return self::$currentRole;
+    }
+
+    self::$roleLoaded = true;
     if (session_status() === PHP_SESSION_NONE) {
       session_start();
     }
 
-    if (
-      !isset($_SESSION['user'])
-      || !is_array($_SESSION['user'])
-      || empty($_SESSION['user']['id'])
-    ) {
-      Flight::redirect('/login');
+    $user = $_SESSION['user'] ?? null;
+    if (!is_array($user)) {
+      return null;
+    }
+    $userId = filter_var($user['id'] ?? null, FILTER_VALIDATE_INT);
+    if ($userId === false || $userId < 1) {
+      $_SESSION = [];
+      return null;
+    }
+
+    $role = (new UserRepository(Flight::db()))->findRoleByUserId($userId);
+    if ($role === null) {
+      $_SESSION = [];
+      return null;
+    }
+
+    $_SESSION['user']['role'] = $role;
+    self::$currentRole = $role;
+    return self::$currentRole;
+  }
+
+  public static function can(string $permission): bool {
+    $role = self::currentRole();
+    if ($role === null) {
+      return $permission === 'products.view';
+    }
+
+    $permissions = self::permissionMap()[$role] ?? [];
+    return in_array('*', $permissions, true)
+      || in_array($permission, $permissions, true);
+  }
+
+  public static function isAuthenticated(): bool {
+    return self::currentRole() !== null;
+  }
+
+  public static function currentUser(): ?array {
+    $role = self::currentRole();
+    if ($role === null) {
+      return null;
+    }
+
+    $user = $_SESSION['user'];
+    return [
+      'nom' => (string)($user['nom'] ?? ''),
+      'prenom' => (string)($user['prenom'] ?? ''),
+      'email' => (string)($user['email'] ?? ''),
+      'role' => $role
+    ];
+  }
+
+  public static function requirePermission(string $permission, bool $api = false): bool {
+    if (self::currentRole() === null) {
+      if ($api) {
+        Flight::response()->status(401);
+        Flight::json(['error' => 'Authentification requise.']);
+      } else {
+        Flight::redirect('/login');
+      }
+      return false;
+    }
+
+    if (!self::can($permission)) {
+      Flight::response()->status(403);
+      if ($api) {
+        Flight::json(['error' => 'Accès refusé.']);
+      } else {
+        Flight::render('errors/403');
+      }
       return false;
     }
 
@@ -37,6 +130,8 @@ class AuthController {
       );
     }
     session_destroy();
+    self::$roleLoaded = true;
+    self::$currentRole = null;
 
     Flight::redirect('/login');
   }
@@ -80,7 +175,12 @@ class AuthController {
         }
         session_regenerate_id(true);
         $_SESSION['user'] = $user;
-        Flight::redirect('/accueil');
+        self::$roleLoaded = true;
+        self::$currentRole = $user['role'];
+        $destination = in_array($user['role'], ['Utilisateur', 'Visiteur'], true)
+          ? '/produits'
+          : '/accueil';
+        Flight::redirect($destination);
         return;
       }
     }
@@ -94,6 +194,10 @@ class AuthController {
   }
 
   public static function showRegister() {
+    if (!self::requirePermission('users.create')) {
+      return;
+    }
+
     Flight::render('auth/register', [
       'values' => ['nom'=>'','prenom'=>'','email'=>'','telephone'=>''],
       'errors' => ['nom'=>'','prenom'=>'','email'=>'','password'=>'','confirm_password'=>'','telephone'=>''],
@@ -102,6 +206,10 @@ class AuthController {
   }
 
   public static function validateRegisterAjax() {
+    if (!self::requirePermission('users.create', true)) {
+      return;
+    }
+
     header('Content-Type: application/json; charset=utf-8');
 
     try {
@@ -137,6 +245,10 @@ class AuthController {
   }
 
   public static function postRegister() {
+    if (!self::requirePermission('users.create')) {
+      return;
+    }
+
     $pdo  = Flight::db();
     $repo = new UserRepository($pdo);
     $svc  = new UserService($repo);

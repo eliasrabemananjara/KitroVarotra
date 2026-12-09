@@ -12,7 +12,9 @@
   <header class="d-flex justify-content-between align-items-center mb-4">
     <h1 class="h2 mb-0">Clients</h1>
     <nav class="d-flex gap-2">
-      <a class="btn btn-primary" href="/clients/ajouter">Ajouter un client</a>
+      <?php if (AuthController::can('clients.create')): ?>
+        <a class="btn btn-primary" href="/clients/ajouter">Ajouter un client</a>
+      <?php endif; ?>
     </nav>
   </header>
 
@@ -43,10 +45,14 @@
               <td><?= htmlspecialchars($client['nom'], ENT_QUOTES, 'UTF-8') ?></td>
               <td><?= htmlspecialchars($client['contact'], ENT_QUOTES, 'UTF-8') ?></td>
               <td class="text-nowrap">
-                <a class="btn btn-sm btn-outline-primary" href="/clients/<?= (int) $client['id'] ?>/modifier">Modifier</a>
-                <form class="d-inline" method="post" action="/clients/<?= (int) $client['id'] ?>/supprimer" data-prevent-double-submit onsubmit="return confirm('Mettre ce client à la corbeille ?');">
-                  <button class="btn btn-sm btn-outline-danger" type="submit">Mettre à la corbeille</button>
-                </form>
+                <?php if (AuthController::can('clients.update')): ?>
+                  <a class="btn btn-sm btn-outline-primary" href="/clients/<?= (int) $client['id'] ?>/modifier">Modifier</a>
+                <?php endif; ?>
+                <?php if (AuthController::can('clients.delete')): ?>
+                  <form class="d-inline" method="post" action="/clients/<?= (int) $client['id'] ?>/supprimer" data-prevent-double-submit onsubmit="return confirm('Mettre ce client à la corbeille ?');">
+                    <button class="btn btn-sm btn-outline-danger" type="submit">Mettre à la corbeille</button>
+                  </form>
+                <?php endif; ?>
               </td>
             </tr>
           <?php endforeach; ?>

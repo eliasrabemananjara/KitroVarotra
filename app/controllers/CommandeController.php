@@ -100,6 +100,10 @@ class CommandeController
 
     public static function create(): void
     {
+        if (!AuthController::requirePermission('orders.create')) {
+            return;
+        }
+
         $request = Flight::request();
         $productId = filter_var(
             (string) ($request->query->idProduit ?? ''),
@@ -126,6 +130,10 @@ class CommandeController
 
     public static function addToCart(): void
     {
+        if (!AuthController::requirePermission('orders.create')) {
+            return;
+        }
+
         $request = Flight::request();
         $productId = filter_var(
             (string) ($request->data->idProduit ?? ''),
@@ -165,6 +173,10 @@ class CommandeController
 
     public static function showCart(): void
     {
+        if (!AuthController::requirePermission('orders.create')) {
+            return;
+        }
+
         self::startSession();
         $request = Flight::request();
         $error = self::queryString($request->query, 'erreur');
@@ -173,6 +185,10 @@ class CommandeController
 
     public static function removeFromCart(): void
     {
+        if (!AuthController::requirePermission('orders.create')) {
+            return;
+        }
+
         self::startSession();
         $request = Flight::request();
         $productIdInput = $request->data->idProduit ?? '';
@@ -198,6 +214,10 @@ class CommandeController
 
     public static function confirm(): void
     {
+        if (!AuthController::requirePermission('orders.create')) {
+            return;
+        }
+
         self::startSession();
         $cart = self::readCart();
         $request = Flight::request();
@@ -265,6 +285,10 @@ class CommandeController
 
     public static function updateStatus($id): void
     {
+        if (!AuthController::requirePermission('orders.status')) {
+            return;
+        }
+
         $orderId = filter_var((string) $id, FILTER_VALIDATE_INT);
         if ($orderId === false || $orderId < 1) {
             Flight::redirect('/listeCommande?erreur=' . rawurlencode('Commande introuvable.'));
@@ -292,7 +316,7 @@ class CommandeController
 
     public static function delete($id): void
     {
-        if (!AuthController::requireLogin()) {
+        if (!AuthController::requirePermission('orders.delete')) {
             return;
         }
 
@@ -316,6 +340,10 @@ class CommandeController
 
     public static function list(): void
     {
+        if (!AuthController::requirePermission('orders.view')) {
+            return;
+        }
+
         $request = Flight::request();
         $pdo = Flight::db();
         $repository = new CommandeRepository($pdo, new ClientRepository($pdo));

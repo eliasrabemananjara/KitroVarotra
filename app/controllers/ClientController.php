@@ -45,7 +45,7 @@ class ClientController
 
     public static function list(): void
     {
-        if (!AuthController::requireLogin()) {
+        if (!AuthController::requirePermission('clients.view')) {
             return;
         }
 
@@ -62,7 +62,7 @@ class ClientController
 
     public static function create(): void
     {
-        if (!AuthController::requireLogin()) {
+        if (!AuthController::requirePermission('clients.create')) {
             return;
         }
 
@@ -77,7 +77,7 @@ class ClientController
 
     public static function store(): void
     {
-        if (!AuthController::requireLogin()) {
+        if (!AuthController::requirePermission('clients.create')) {
             return;
         }
 
@@ -94,7 +94,7 @@ class ClientController
 
     public static function edit($id): void
     {
-        if (!AuthController::requireLogin()) {
+        if (!AuthController::requirePermission('clients.update')) {
             return;
         }
 
@@ -121,7 +121,7 @@ class ClientController
 
     public static function update($id): void
     {
-        if (!AuthController::requireLogin()) {
+        if (!AuthController::requirePermission('clients.update')) {
             return;
         }
 
@@ -160,7 +160,7 @@ class ClientController
 
     public static function delete($id): void
     {
-        if (!AuthController::requireLogin()) {
+        if (!AuthController::requirePermission('clients.delete')) {
             return;
         }
 

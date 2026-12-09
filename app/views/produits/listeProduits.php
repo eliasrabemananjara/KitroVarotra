@@ -26,7 +26,9 @@ $sortUrl = static function (string $column) use ($search, $categoryId, $sort, $d
         <header class="d-flex justify-content-between align-items-center mb-4">
             <h1 class="h2 mb-0">Nos produits</h1>
             <nav class="d-flex gap-2">
-                <a class="btn btn-primary" href="/ajoutProduit">Ajouter un produit</a>
+                <?php if (AuthController::can('products.create')): ?>
+                    <a class="btn btn-primary" href="/ajoutProduit">Ajouter un produit</a>
+                <?php endif; ?>
             </nav>
         </header>
 
@@ -108,16 +110,22 @@ $sortUrl = static function (string $column) use ($search, $categoryId, $sort, $d
                                 <td><?= number_format((float) $produit['prix'], 2, ',', ' ') ?> Ar</td>
                                 <td class="text-nowrap">
                                     <a class="btn btn-sm btn-outline-secondary" href="/detailsProduits/<?= (int) $produit['id'] ?>">Détail</a>
-                                    <a class="btn btn-sm btn-primary" href="/createCommande?idProduit=<?= (int) $produit['id'] ?>">Commander</a>
-                                    <a class="btn btn-sm btn-outline-primary" href="/modifierProduit/<?= (int) $produit['id'] ?>">Modifier</a>
-                                    <form
-                                        class="d-inline"
-                                        method="post"
-                                        action="/supprimerProduit/<?= (int) $produit['id'] ?>"
-                                        data-prevent-double-submit
-                                        onsubmit="return confirm('Supprimer ce produit ?');">
-                                        <button class="btn btn-sm btn-outline-danger" type="submit">Mettre à la corbeille</button>
-                                    </form>
+                                    <?php if (AuthController::can('orders.create')): ?>
+                                        <a class="btn btn-sm btn-primary" href="/createCommande?idProduit=<?= (int) $produit['id'] ?>">Commander</a>
+                                    <?php endif; ?>
+                                    <?php if (AuthController::can('products.update')): ?>
+                                        <a class="btn btn-sm btn-outline-primary" href="/modifierProduit/<?= (int) $produit['id'] ?>">Modifier</a>
+                                    <?php endif; ?>
+                                    <?php if (AuthController::can('products.delete')): ?>
+                                        <form
+                                            class="d-inline"
+                                            method="post"
+                                            action="/supprimerProduit/<?= (int) $produit['id'] ?>"
+                                            data-prevent-double-submit
+                                            onsubmit="return confirm('Mettre ce produit à la corbeille ?');">
+                                            <button class="btn btn-sm btn-outline-danger" type="submit">Mettre à la corbeille</button>
+                                        </form>
+                                    <?php endif; ?>
                                 </td>
                             </tr>
                         <?php endforeach; ?>

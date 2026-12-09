@@ -20,7 +20,9 @@ class UserService {
       'id' => $user['id'],
       'email' => $user['email'],
       'nom' => $user['nom'],
-      'prenom' => $user['prenom']
+      'prenom' => $user['prenom'],
+      'idRole' => $user['idRole'],
+      'role' => $user['roleType']
     ];
   }
 }

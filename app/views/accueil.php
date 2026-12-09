@@ -25,25 +25,29 @@
         </div>
       </section>
     </div>
-    <div class="col-md-4">
-      <section class="card h-100">
-        <div class="card-body d-flex flex-column">
-          <h2 class="h5 card-title">Commandes</h2>
-          <p class="card-text">Consulter les commandes enregistrées.</p>
-          <a class="btn btn-primary mt-auto" href="/listeCommande">Voir les commandes</a>
-        </div>
-      </section>
-    </div>
-    <div class="col-md-4">
-      <section class="card h-100">
-        <div class="card-body d-flex flex-column">
-          <h2 class="h5 card-title">Panier</h2>
-          <p class="card-text">Accéder au panier et confirmer une commande.</p>
-          <a class="btn btn-outline-primary mt-auto" href="/panier">Voir le panier</a>
-        </div>
-      </section>
-    </div>
-    <?php if ($isLoggedIn): ?>
+    <?php if (AuthController::can('orders.view')): ?>
+      <div class="col-md-4">
+        <section class="card h-100">
+          <div class="card-body d-flex flex-column">
+            <h2 class="h5 card-title">Commandes</h2>
+            <p class="card-text">Consulter les commandes enregistrées.</p>
+            <a class="btn btn-primary mt-auto" href="/listeCommande">Voir les commandes</a>
+          </div>
+        </section>
+      </div>
+    <?php endif; ?>
+    <?php if (AuthController::can('orders.create')): ?>
+      <div class="col-md-4">
+        <section class="card h-100">
+          <div class="card-body d-flex flex-column">
+            <h2 class="h5 card-title">Panier</h2>
+            <p class="card-text">Accéder au panier et confirmer une commande.</p>
+            <a class="btn btn-outline-primary mt-auto" href="/panier">Voir le panier</a>
+          </div>
+        </section>
+      </div>
+    <?php endif; ?>
+    <?php if (AuthController::can('clients.view')): ?>
       <div class="col-md-4">
         <section class="card h-100">
           <div class="card-body d-flex flex-column">
@@ -53,6 +57,8 @@
           </div>
         </section>
       </div>
+    <?php endif; ?>
+    <?php if (AuthController::can('trash.view')): ?>
       <div class="col-md-4">
         <section class="card h-100">
           <div class="card-body d-flex flex-column">

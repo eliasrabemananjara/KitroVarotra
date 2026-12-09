@@ -24,16 +24,22 @@
                 <p>Catégorie : <?= htmlspecialchars($produit['categorie'], ENT_QUOTES, 'UTF-8') ?></p>
                 <p><?= htmlspecialchars($produit['description'] ?? '', ENT_QUOTES, 'UTF-8') ?></p>
                 <p>Prix : <?= number_format((float) $produit['prix'], 2, ',', ' ') ?> Ar</p>
-                <a class="btn btn-outline-primary" href="/modifierProduit/<?= (int) $produit['id'] ?>">Modifier</a>
-                <form
-                    class="d-inline"
-                    method="post"
-                    action="/supprimerProduit/<?= (int) $produit['id'] ?>"
-                    data-prevent-double-submit
-                    onsubmit="return confirm('Supprimer ce produit ?');">
-                    <button class="btn btn-outline-danger" type="submit">Mettre à la corbeille</button>
-                </form>
-                <a class="btn btn-primary" href="/createCommande?idProduit=<?= (int) $produit['id'] ?>">Commander</a>
+                <?php if (AuthController::can('products.update')): ?>
+                    <a class="btn btn-outline-primary" href="/modifierProduit/<?= (int) $produit['id'] ?>">Modifier</a>
+                <?php endif; ?>
+                <?php if (AuthController::can('products.delete')): ?>
+                    <form
+                        class="d-inline"
+                        method="post"
+                        action="/supprimerProduit/<?= (int) $produit['id'] ?>"
+                        data-prevent-double-submit
+                        onsubmit="return confirm('Mettre ce produit à la corbeille ?');">
+                        <button class="btn btn-outline-danger" type="submit">Mettre à la corbeille</button>
+                    </form>
+                <?php endif; ?>
+                <?php if (AuthController::can('orders.create')): ?>
+                    <a class="btn btn-primary" href="/createCommande?idProduit=<?= (int) $produit['id'] ?>">Commander</a>
+                <?php endif; ?>
                 </div>
             </article>
         <?php endif; ?>

@@ -127,7 +127,7 @@ $sortUrl = static function (string $column) use (
               <td><?= (int) $commande['nombreProduits'] ?></td>
               <td><?= number_format((float) $commande['total'], 0, ',', ' ') ?> Ar</td>
               <td class="text-nowrap">
-                <?php if ($commande['statut'] === 'En attente'): ?>
+                <?php if (AuthController::can('orders.status') && $commande['statut'] === 'En attente'): ?>
                   <form class="d-inline" method="post" action="/commande/<?= (int) $commande['id'] ?>/statut" data-prevent-double-submit>
                     <input type="hidden" name="status" value="validee">
                     <button class="btn btn-sm btn-success" type="submit" aria-label="Valider la commande #<?= (int) $commande['id'] ?>">Valider</button>
@@ -137,9 +137,11 @@ $sortUrl = static function (string $column) use (
                     <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Refuser la commande #<?= (int) $commande['id'] ?>">Refuser</button>
                   </form>
                 <?php endif; ?>
-                <form class="d-inline" method="post" action="/commande/<?= (int) $commande['id'] ?>/supprimer" data-prevent-double-submit>
-                  <button class="btn btn-sm btn-outline-danger" type="submit">Mettre à la corbeille</button>
-                </form>
+                <?php if (AuthController::can('orders.delete')): ?>
+                  <form class="d-inline" method="post" action="/commande/<?= (int) $commande['id'] ?>/supprimer" data-prevent-double-submit>
+                    <button class="btn btn-sm btn-outline-danger" type="submit">Mettre à la corbeille</button>
+                  </form>
+                <?php endif; ?>
               </td>
             </tr>
           <?php endforeach; ?>
