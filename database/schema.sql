@@ -22,7 +22,8 @@ CREATE TABLE IF NOT EXISTS user (
 CREATE TABLE IF NOT EXISTS client (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nom VARCHAR(100) NOT NULL,
-    contact VARCHAR(100) NOT NULL
+    contact VARCHAR(100) NOT NULL,
+    deleted_at TEXT NULL
 );
 
 CREATE TABLE IF NOT EXISTS categorie (
@@ -37,6 +38,7 @@ CREATE TABLE IF NOT EXISTS produit (
     image VARCHAR(255) NOT NULL,
     prix DECIMAL(10, 2) NOT NULL,
     description TEXT,
+    deleted_at TEXT NULL,
 
     CONSTRAINT fk_categorie
         FOREIGN KEY (idCategorie) REFERENCES categorie(id)
@@ -53,6 +55,7 @@ CREATE TABLE IF NOT EXISTS commande (
     idClient INTEGER NOT NULL,
     dateCommande TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     idStatut INTEGER NOT NULL,
+    deleted_at TEXT NULL,
 
     CONSTRAINT fk_client
         FOREIGN KEY (idClient) REFERENCES client(id),

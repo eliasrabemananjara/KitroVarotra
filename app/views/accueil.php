@@ -41,6 +41,24 @@
         </div>
       </section>
     </div>
+    <div class="col-md-4">
+      <section class="card h-100">
+        <div class="card-body d-flex flex-column">
+          <h2 class="h5 card-title">Clients</h2>
+          <p class="card-text">Consulter les clients liés aux commandes.</p>
+          <a class="btn btn-outline-primary mt-auto" href="/clients">Voir les clients</a>
+        </div>
+      </section>
+    </div>
+    <div class="col-md-4">
+      <section class="card h-100">
+        <div class="card-body d-flex flex-column">
+          <h2 class="h5 card-title">Corbeille</h2>
+          <p class="card-text">Restaurer ou supprimer définitivement des éléments.</p>
+          <a class="btn btn-outline-secondary mt-auto" href="/corbeille">Ouvrir la corbeille</a>
+        </div>
+      </section>
+    </div>
   </div>
 </main>
 </body>

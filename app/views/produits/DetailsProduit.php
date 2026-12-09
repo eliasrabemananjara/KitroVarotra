@@ -28,7 +28,7 @@
                     method="post"
                     action="/supprimerProduit/<?= (int) $produit['id'] ?>"
                     onsubmit="return confirm('Supprimer ce produit ?');">
-                    <button class="btn btn-outline-danger" type="submit">Supprimer</button>
+                    <button class="btn btn-outline-danger" type="submit">Mettre à la corbeille</button>
                 </form>
                 <a class="btn btn-primary" href="/createCommande?idProduit=<?= (int) $produit['id'] ?>">Commander</a>
                 </div>

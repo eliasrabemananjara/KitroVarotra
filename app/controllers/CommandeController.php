@@ -225,6 +225,14 @@ class CommandeController
                 $pdo,
                 new ClientRepository($pdo)
             ))->createFromCart($nom, $contact, $cart);
+        } catch (DomainException $exception) {
+            self::renderCart(
+                $cart,
+                'Un produit du panier n’est plus disponible. Supprimez-le avant de confirmer.',
+                $nom,
+                $contact
+            );
+            return;
         } catch (PDOException $exception) {
             error_log('Échec de création de commande : ' . $exception->getMessage());
             self::renderCart(
@@ -265,6 +273,30 @@ class CommandeController
         }
 
         Flight::redirect('/listeCommande?updated=' . $orderId . '&status=' . rawurlencode($statusCode));
+    }
+
+    public static function delete($id): void
+    {
+        if (!AuthController::requireLogin()) {
+            return;
+        }
+
+        $orderId = filter_var((string) $id, FILTER_VALIDATE_INT);
+        if ($orderId === false || $orderId < 1) {
+            Flight::redirect('/listeCommande?erreur=' . rawurlencode('Commande introuvable.'));
+            return;
+        }
+
+        $pdo = Flight::db();
+        $repository = new CommandeRepository($pdo, new ClientRepository($pdo));
+        if (!$repository->softDelete($orderId)) {
+            Flight::redirect('/listeCommande?erreur=' . rawurlencode(
+                'Cette commande est introuvable ou déjà dans la corbeille.'
+            ));
+            return;
+        }
+
+        Flight::redirect('/listeCommande?success=' . rawurlencode('Commande placée dans la corbeille.'));
     }
 
     public static function list(): void

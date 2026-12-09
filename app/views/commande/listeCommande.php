@@ -29,7 +29,10 @@ $sortUrl = static function (string $column) use (
 <main class="container py-4">
   <header class="d-flex justify-content-between align-items-center mb-4">
     <h1 class="h2 mb-0">Liste des commandes</h1>
-    <a class="btn btn-outline-secondary" href="/accueil">Retour à l’accueil</a>
+    <nav class="d-flex gap-2">
+      <a class="btn btn-outline-secondary" href="/accueil">Retour à l’accueil</a>
+      <a class="btn btn-outline-secondary" href="/corbeille">Corbeille</a>
+    </nav>
   </header>
 
   <?php if (!empty($success)): ?>
@@ -134,9 +137,10 @@ $sortUrl = static function (string $column) use (
                     <input type="hidden" name="status" value="refusee">
                     <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Refuser la commande #<?= (int) $commande['id'] ?>">Refuser</button>
                   </form>
-                <?php else: ?>
-                  <span class="text-muted">Aucune action</span>
                 <?php endif; ?>
+                <form class="d-inline" method="post" action="/commande/<?= (int) $commande['id'] ?>/supprimer">
+                  <button class="btn btn-sm btn-outline-danger" type="submit">Mettre à la corbeille</button>
+                </form>
               </td>
             </tr>
           <?php endforeach; ?>

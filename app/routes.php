@@ -15,9 +15,16 @@ Flight::route('POST /api/validate/register', ['AuthController', 'validateRegiste
 require_once __DIR__ . '/repositories/ClientRepository.php';
 require_once __DIR__ . '/repositories/CommandeRepository.php';
 require_once __DIR__ . '/controllers/CommandeController.php';
+require_once __DIR__ . '/controllers/ClientController.php';
+require_once __DIR__ . '/controllers/CorbeilleController.php';
 
 Flight::route('GET /accueil', ['ProductController', 'index']);
 Flight::route('GET /produits', ['ProductController', 'showList']);
+Flight::route('GET /clients', ['ClientController', 'list']);
+Flight::route('POST /clients/@id/supprimer', ['ClientController', 'delete']);
+Flight::route('GET /corbeille', ['CorbeilleController', 'index']);
+Flight::route('POST /corbeille/@type/@id/restaurer', ['CorbeilleController', 'restore']);
+Flight::route('POST /corbeille/@type/@id/supprimer-definitivement', ['CorbeilleController', 'permanentlyDelete']);
 Flight::route('GET /detailsProduits/@id', ['ProductController', 'produitDetail']);
 Flight::route('GET /modifierProduit/@id', ['ProductController', 'showEditForm']);
 Flight::route('POST /modifierProduit/@id', ['ProductController', 'updateProduit']);
@@ -30,5 +37,6 @@ Flight::route('GET /panier', ['CommandeController', 'showCart']);
 Flight::route('POST /panier/supprimer', ['CommandeController', 'removeFromCart']);
 Flight::route('POST /commande/confirmer', ['CommandeController', 'confirm']);
 Flight::route('POST /commande/@id/statut', ['CommandeController', 'updateStatus']);
+Flight::route('POST /commande/@id/supprimer', ['CommandeController', 'delete']);
 Flight::route('GET /listeCommande', ['CommandeController', 'list']);
 Flight::route('GET /ajoutProduit', ['ProductController', 'showFormProduit']);

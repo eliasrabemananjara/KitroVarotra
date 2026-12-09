@@ -225,6 +225,18 @@ function migrateCommandeLinePrice(PDO $pdo): void
     }
 }
 
+function migrateDeletedAt(PDO $pdo): void
+{
+    foreach (['produit', 'commande', 'client'] as $table) {
+        $columns = $pdo->query(
+            "PRAGMA table_info({$table})"
+        )->fetchAll(PDO::FETCH_COLUMN, 1);
+        if (!in_array('deleted_at', $columns, true)) {
+            $pdo->exec("ALTER TABLE {$table} ADD COLUMN deleted_at TEXT NULL");
+        }
+    }
+}
+
 Flight::register('db', 'PDO', array(
     'sqlite:' . DB_PATH,
     null,
@@ -268,6 +280,7 @@ Flight::register('db', 'PDO', array(
     $pdo->exec($seed);
     migrateCommandeStatus($pdo);
     migrateCommandeLinePrice($pdo);
+    migrateDeletedAt($pdo);
 });
 
 Flight::db();

@@ -1,6 +1,23 @@
 <?php
 class AuthController {
 
+  public static function requireLogin(): bool {
+    if (session_status() === PHP_SESSION_NONE) {
+      session_start();
+    }
+
+    if (
+      !isset($_SESSION['user'])
+      || !is_array($_SESSION['user'])
+      || empty($_SESSION['user']['id'])
+    ) {
+      Flight::redirect('/login');
+      return false;
+    }
+
+    return true;
+  }
+
   public static function showLogin() {
     Flight::render('auth/login', [
       'email' => '',

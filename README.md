@@ -31,6 +31,12 @@ Les commandes sont consultables sur `/listeCommande`. Une commande « En
 attente » peut y être validée ou refusée; les commandes déjà traitées ne
 proposent plus ces actions.
 
+Les suppressions de produits, commandes et clients les déplacent vers la
+corbeille (`/corbeille`); la liste active des clients se trouve sur `/clients`.
+Un utilisateur connecté peut restaurer ou supprimer définitivement un élément.
+La suppression définitive d'une commande supprime aussi ses lignes; un produit
+ou un client encore lié à une commande ne peut pas être supprimé définitivement.
+
 Les rôles et les comptes de démonstration de l’administrateur et du gestionnaire
 sont ajoutés automatiquement depuis `database/seed.sql`. Les mots de passe
 initiaux sont `Admin123!` et `Gestionnaire123!`. Ces comptes sont réservés au

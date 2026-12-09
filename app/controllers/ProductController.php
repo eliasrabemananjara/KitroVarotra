@@ -220,6 +220,10 @@ class ProductController {
   }
 
   public static function deleteProduit($id): void {
+    if (!AuthController::requireLogin()) {
+      return;
+    }
+
     $id = filter_var($id, FILTER_VALIDATE_INT);
     if ($id === false || $id < 1) {
       self::renderProductNotFound();
@@ -232,14 +236,12 @@ class ProductController {
       return;
     }
 
-    if (!$repository->deleteProduit($id)) {
-      Flight::redirect('/produits?erreur=' . rawurlencode(
-        'Ce produit ne peut pas etre supprime car il est deja present dans une commande.'
-      ));
+    if (!$repository->softDeleteProduit($id)) {
+      Flight::redirect('/produits?erreur=' . rawurlencode('Ce produit est déjà dans la corbeille.'));
       return;
     }
 
-    Flight::redirect('/produits?success=' . rawurlencode('Produit supprime.'));
+    Flight::redirect('/produits?success=' . rawurlencode('Produit placé dans la corbeille.'));
   }
 
   public static function produitDetail($id) {

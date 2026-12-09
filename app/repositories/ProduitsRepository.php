@@ -16,7 +16,7 @@
             ];
             $sortColumn = $sortColumns[$sort] ?? $sortColumns['nom'];
             $sortDirection = strtolower($direction) === 'desc' ? 'DESC' : 'ASC';
-            $conditions = [];
+            $conditions = ['p.deleted_at IS NULL'];
             $parameters = [];
 
             if ($search !== '') {
@@ -56,7 +56,7 @@
             $statement = $this->pdo->prepare("
                 SELECT id, idCategorie, nom, image, prix, description
                 FROM produit
-                WHERE id = :id
+                WHERE id = :id AND deleted_at IS NULL
                 LIMIT 1
             ");
             $statement->execute([':id' => $id]);
@@ -74,7 +74,7 @@
             $statement = $this->pdo->prepare("
                 SELECT id, nom, image, prix, description
                 FROM produit
-                WHERE id IN ({$placeholders})
+                WHERE id IN ({$placeholders}) AND deleted_at IS NULL
             ");
             $statement->execute(array_values($ids));
 
@@ -98,7 +98,7 @@
                     c.libelle AS categorie
                 FROM produit AS p
                 INNER JOIN categorie AS c ON c.id = p.idCategorie
-                WHERE p.id = :id
+                WHERE p.id = :id AND p.deleted_at IS NULL
                 LIMIT 1
             ");
             $requete->execute(['id' => $id]);
@@ -155,6 +155,7 @@
                     prix = :prix,
                     description = :description
                 WHERE id = :id
+                    AND deleted_at IS NULL
             ");
             $statement->execute([
                 ':id' => $id,
@@ -168,7 +169,41 @@
             return $statement->rowCount() > 0;
         }
 
-        public function deleteProduit(int $id): bool {
+        public function softDeleteProduit(int $id): bool {
+            $statement = $this->pdo->prepare("
+                UPDATE produit
+                SET deleted_at = CURRENT_TIMESTAMP
+                WHERE id = :id AND deleted_at IS NULL
+            ");
+            $statement->execute([':id' => $id]);
+
+            return $statement->rowCount() > 0;
+        }
+
+        public function findDeletedProducts(): array {
+            $statement = $this->pdo->query("
+                SELECT p.id, p.nom, p.image, p.prix, p.deleted_at, c.libelle AS categorie
+                FROM produit AS p
+                INNER JOIN categorie AS c ON c.id = p.idCategorie
+                WHERE p.deleted_at IS NOT NULL
+                ORDER BY p.deleted_at DESC, p.id DESC
+            ");
+
+            return $statement->fetchAll(PDO::FETCH_ASSOC);
+        }
+
+        public function restoreProduit(int $id): bool {
+            $statement = $this->pdo->prepare("
+                UPDATE produit
+                SET deleted_at = NULL
+                WHERE id = :id AND deleted_at IS NOT NULL
+            ");
+            $statement->execute([':id' => $id]);
+
+            return $statement->rowCount() > 0;
+        }
+
+        public function hasOrderLines(int $id): bool {
             $orderLine = $this->pdo->prepare("
                 SELECT 1
                 FROM ligneCommande
@@ -176,13 +211,18 @@
                 LIMIT 1
             ");
             $orderLine->execute([':id' => $id]);
-            if ($orderLine->fetchColumn() !== false) {
+
+            return $orderLine->fetchColumn() !== false;
+        }
+
+        public function permanentlyDeleteProduit(int $id): bool {
+            if ($this->hasOrderLines($id)) {
                 return false;
             }
 
             $statement = $this->pdo->prepare("
                 DELETE FROM produit
-                WHERE id = :id
+                WHERE id = :id AND deleted_at IS NOT NULL
             ");
             $statement->execute([':id' => $id]);
 

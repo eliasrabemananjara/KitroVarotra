@@ -26,6 +26,7 @@ $sortUrl = static function (string $column) use ($search, $categoryId, $sort, $d
             <h1 class="h2 mb-0">Nos produits</h1>
             <nav class="d-flex gap-2">
                 <a class="btn btn-outline-secondary" href="/accueil">Accueil</a>
+                <a class="btn btn-outline-secondary" href="/corbeille">Corbeille</a>
                 <a class="btn btn-primary" href="/ajoutProduit">Ajouter un produit</a>
             </nav>
         </header>
@@ -113,7 +114,7 @@ $sortUrl = static function (string $column) use ($search, $categoryId, $sort, $d
                                         method="post"
                                         action="/supprimerProduit/<?= (int) $produit['id'] ?>"
                                         onsubmit="return confirm('Supprimer ce produit ?');">
-                                        <button class="btn btn-sm btn-outline-danger" type="submit">Supprimer</button>
+                                        <button class="btn btn-sm btn-outline-danger" type="submit">Mettre à la corbeille</button>
                                     </form>
                                 </td>
                             </tr>
