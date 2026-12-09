@@ -1,6 +1,24 @@
 <?php
 class CommandeController
 {
+    private static function queryString($query, string $key): string
+    {
+        $value = $query->$key ?? '';
+
+        return is_scalar($value) ? trim((string) $value) : '';
+    }
+
+    private static function validDate(string $value): string
+    {
+        if (preg_match('/\A(\d{4})-(\d{2})-(\d{2})\z/', $value, $matches) !== 1) {
+            return '';
+        }
+
+        return checkdate((int) $matches[2], (int) $matches[3], (int) $matches[1])
+            ? $value
+            : '';
+    }
+
     private static function startSession(): void
     {
         if (session_status() === PHP_SESSION_NONE) {
@@ -225,19 +243,47 @@ class CommandeController
     public static function list(): void
     {
         $request = Flight::request();
+        $pdo = Flight::db();
+        $repository = new CommandeRepository($pdo, new ClientRepository($pdo));
         $createdId = filter_var(
-            (string) ($request->query->created ?? ''),
+            self::queryString($request->query, 'created'),
             FILTER_VALIDATE_INT
         );
         $success = $createdId !== false && $createdId > 0
             ? 'La commande #' . $createdId . ' a été créée avec le statut « En attente ».'
             : '';
+        $search = mb_substr(self::queryString($request->query, 'search'), 0, 100, 'UTF-8');
+        $status = mb_substr(self::queryString($request->query, 'status'), 0, 50, 'UTF-8');
+        $dateFrom = self::validDate(self::queryString($request->query, 'date_from'));
+        $dateTo = self::validDate(self::queryString($request->query, 'date_to'));
+        $sort = self::queryString($request->query, 'sort');
+        if (!in_array(
+            $sort,
+            ['id', 'dateCommande', 'nomClient', 'contactClient', 'statut', 'nombreProduits', 'total'],
+            true
+        )) {
+            $sort = 'dateCommande';
+        }
+        $direction = strtolower(self::queryString($request->query, 'direction')) === 'asc'
+            ? 'asc'
+            : 'desc';
 
         Flight::render('commande/listeCommande', [
-            'commandes' => (new CommandeRepository(
-                Flight::db(),
-                new ClientRepository(Flight::db())
-            ))->findAll(),
+            'commandes' => $repository->findAll(
+                $search,
+                $status,
+                $dateFrom,
+                $dateTo,
+                $sort,
+                $direction
+            ),
+            'statuses' => $repository->findStatuses(),
+            'search' => $search,
+            'status' => $status,
+            'dateFrom' => $dateFrom,
+            'dateTo' => $dateTo,
+            'sort' => $sort,
+            'direction' => $direction,
             'success' => $success
         ]);
     }

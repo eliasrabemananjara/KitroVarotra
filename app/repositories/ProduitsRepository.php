@@ -3,21 +3,53 @@
         private $pdo;
         public function __construct(PDO $pdo) { $this->pdo = $pdo; }
 
-        // liste produits
-        public function findAllProducts(): array {
-            $st = $this->pdo->query("
-            SELECT
-                p.id,
-                p.nom,
-                p.image,
-                p.prix,
-                p.description,
-                c.libelle AS categorie
-            FROM produit AS p
-            INNER JOIN categorie AS c ON c.id = p.idCategorie
-            ORDER BY p.nom
+        public function findAllProducts(
+            string $search = '',
+            ?int $categoryId = null,
+            string $sort = 'nom',
+            string $direction = 'asc'
+        ): array {
+            $sortColumns = [
+                'nom' => 'p.nom',
+                'categorie' => 'c.libelle',
+                'prix' => 'p.prix'
+            ];
+            $sortColumn = $sortColumns[$sort] ?? $sortColumns['nom'];
+            $sortDirection = strtolower($direction) === 'desc' ? 'DESC' : 'ASC';
+            $conditions = [];
+            $parameters = [];
+
+            if ($search !== '') {
+                $conditions[] = '(p.nom LIKE :searchName OR p.description LIKE :searchDescription
+                    OR c.libelle LIKE :searchCategory)';
+                $searchTerm = '%' . $search . '%';
+                $parameters[':searchName'] = $searchTerm;
+                $parameters[':searchDescription'] = $searchTerm;
+                $parameters[':searchCategory'] = $searchTerm;
+            }
+
+            if ($categoryId !== null) {
+                $conditions[] = 'p.idCategorie = :categoryId';
+                $parameters[':categoryId'] = $categoryId;
+            }
+
+            $where = $conditions === [] ? '' : 'WHERE ' . implode(' AND ', $conditions);
+            $statement = $this->pdo->prepare("
+                SELECT
+                    p.id,
+                    p.nom,
+                    p.image,
+                    p.prix,
+                    p.description,
+                    c.libelle AS categorie
+                FROM produit AS p
+                INNER JOIN categorie AS c ON c.id = p.idCategorie
+                {$where}
+                ORDER BY {$sortColumn} {$sortDirection}, p.id ASC
             ");
-            return $st->fetchAll();
+            $statement->execute($parameters);
+
+            return $statement->fetchAll(PDO::FETCH_ASSOC);
         }
 
         public function findById(int $id): ?array {

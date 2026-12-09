@@ -70,6 +70,12 @@ class ProductController {
     ]);
   }
 
+  private static function queryString($query, string $key): string {
+    $value = $query->$key ?? '';
+
+    return is_scalar($value) ? trim((string) $value) : '';
+  }
+
   public static function index() {
     Flight::render('accueil');
   }
@@ -77,12 +83,39 @@ class ProductController {
   public static function showList() {
     $request = Flight::request();
     $repository = new ProduitsRepository(Flight::db());
-    $produits = $repository->findAllProducts();
+    $categories = $repository->findAllCategories();
+    $categoryId = filter_var(
+      self::queryString($request->query, 'category'),
+      FILTER_VALIDATE_INT
+    );
+    $categoryIds = array_map(
+      static function (array $category): int {
+        return (int) $category['id'];
+      },
+      $categories
+    );
+    if ($categoryId === false || !in_array($categoryId, $categoryIds, true)) {
+      $categoryId = null;
+    }
+
+    $search = mb_substr(self::queryString($request->query, 'search'), 0, 100, 'UTF-8');
+    $sort = self::queryString($request->query, 'sort');
+    if (!in_array($sort, ['nom', 'categorie', 'prix'], true)) {
+      $sort = 'nom';
+    }
+    $direction = strtolower(self::queryString($request->query, 'direction')) === 'desc'
+      ? 'desc'
+      : 'asc';
 
     Flight::render('produits/listeProduits', [
-      'produits' => $produits,
-      'erreur' => (string) ($request->query->erreur ?? ''),
-      'success' => (string) ($request->query->success ?? '')
+      'produits' => $repository->findAllProducts($search, $categoryId, $sort, $direction),
+      'categories' => $categories,
+      'search' => $search,
+      'categoryId' => $categoryId,
+      'sort' => $sort,
+      'direction' => $direction,
+      'erreur' => self::queryString($request->query, 'erreur'),
+      'success' => self::queryString($request->query, 'success')
     ]);
   }
 
