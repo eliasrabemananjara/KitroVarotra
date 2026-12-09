@@ -11,13 +11,9 @@
 <main class="container py-4">
   <header class="d-flex justify-content-between align-items-center mb-4">
     <h1 class="h2 mb-0">Corbeille</h1>
-    <nav class="d-flex gap-2">
-      <a class="btn btn-outline-secondary" href="/accueil">Accueil</a>
-      <a class="btn btn-outline-secondary" href="/produits">Produits</a>
-      <a class="btn btn-outline-secondary" href="/listeCommande">Commandes</a>
-      <a class="btn btn-outline-secondary" href="/clients">Clients</a>
-    </nav>
   </header>
+
+  <?php include __DIR__ . '/../partials/navigation.php'; ?>
 
   <?php if (!empty($success)): ?>
     <div class="alert alert-success" role="status"><?= htmlspecialchars($success, ENT_QUOTES, 'UTF-8') ?></div>

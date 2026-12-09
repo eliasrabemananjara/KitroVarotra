@@ -9,7 +9,8 @@
 </head>
 <body class="bg-light">
     <main class="container py-4">
-        <p><a class="btn btn-outline-secondary mb-3" href="/produits">Retour aux produits</a></p>
+        <?php include __DIR__ . '/../partials/navigation.php'; ?>
+
         <?php if ($produit === null): ?>
             <h1>Produit introuvable</h1>
         <?php else: ?>

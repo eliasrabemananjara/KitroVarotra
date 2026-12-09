@@ -10,6 +10,8 @@
 <body class="bg-light">
 <main class="container py-4">
   <h1 class="h2"><?= htmlspecialchars($formTitle, ENT_QUOTES, 'UTF-8') ?></h1>
+  <?php include __DIR__ . '/../partials/navigation.php'; ?>
+
   <p class="text-muted">Les coordonnées du client sont aussi affichées sur ses commandes liées.</p>
 
   <form method="post" action="<?= htmlspecialchars($formAction, ENT_QUOTES, 'UTF-8') ?>" data-prevent-double-submit>

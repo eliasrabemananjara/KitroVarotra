@@ -27,6 +27,9 @@ peut ensuite être ajouté au panier (`/panier`) avant de confirmer la commande
 avec le nom et le contact du client. Le prix de chaque produit est conservé dans
 la ligne de commande au moment de l'achat.
 
+Les pages principales partagent une barre de navigation. Le bouton « Déconnexion »
+ferme la session et ramène à `/login`.
+
 Les commandes sont consultables sur `/listeCommande`. Une commande « En
 attente » peut y être validée ou refusée; les commandes déjà traitées ne
 proposent plus ces actions.

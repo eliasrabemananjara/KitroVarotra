@@ -9,7 +9,8 @@
 </head>
 <body class="bg-light">
 <main class="container py-4">
-  <p><a class="btn btn-outline-secondary mb-3" href="/produits">Retour aux produits</a></p>
+  <?php include __DIR__ . '/../partials/navigation.php'; ?>
+
   <div class="card mx-auto" style="max-width: 640px;">
     <div class="card-body">
       <h1 class="h3"><?= htmlspecialchars($produit['nom'], ENT_QUOTES, 'UTF-8') ?></h1>

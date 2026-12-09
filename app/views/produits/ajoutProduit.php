@@ -10,6 +10,7 @@
 <body class="bg-light">
     <main class="container py-4">
         <h1><?= htmlspecialchars($formTitle, ENT_QUOTES, 'UTF-8') ?></h1>
+        <?php include __DIR__ . '/../partials/navigation.php'; ?>
 
         <?php if (empty($categories)): ?>
             <p>Aucune categorie n'est disponible. Ajoutez une categorie avant de creer un produit.</p>
@@ -84,7 +85,6 @@
             </form>
         <?php endif; ?>
 
-        <p><a class="btn btn-outline-secondary" href="/produits">Retour à la liste des produits</a></p>
     </main>
 </body>
 </html>

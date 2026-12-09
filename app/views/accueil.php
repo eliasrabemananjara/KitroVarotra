@@ -13,6 +13,8 @@
     <p class="text-muted">Choisissez une rubrique pour continuer.</p>
   </header>
 
+  <?php include __DIR__ . '/partials/navigation.php'; ?>
+
   <div class="row g-4">
     <div class="col-md-4">
       <section class="card h-100">
@@ -41,24 +43,26 @@
         </div>
       </section>
     </div>
-    <div class="col-md-4">
-      <section class="card h-100">
-        <div class="card-body d-flex flex-column">
-          <h2 class="h5 card-title">Clients</h2>
-          <p class="card-text">Consulter et gérer les fiches des clients.</p>
-          <a class="btn btn-outline-primary mt-auto" href="/clients">Voir les clients</a>
-        </div>
-      </section>
-    </div>
-    <div class="col-md-4">
-      <section class="card h-100">
-        <div class="card-body d-flex flex-column">
-          <h2 class="h5 card-title">Corbeille</h2>
-          <p class="card-text">Restaurer ou supprimer définitivement des éléments.</p>
-          <a class="btn btn-outline-secondary mt-auto" href="/corbeille">Ouvrir la corbeille</a>
-        </div>
-      </section>
-    </div>
+    <?php if ($isLoggedIn): ?>
+      <div class="col-md-4">
+        <section class="card h-100">
+          <div class="card-body d-flex flex-column">
+            <h2 class="h5 card-title">Clients</h2>
+            <p class="card-text">Consulter et gérer les fiches des clients.</p>
+            <a class="btn btn-outline-primary mt-auto" href="/clients">Voir les clients</a>
+          </div>
+        </section>
+      </div>
+      <div class="col-md-4">
+        <section class="card h-100">
+          <div class="card-body d-flex flex-column">
+            <h2 class="h5 card-title">Corbeille</h2>
+            <p class="card-text">Restaurer ou supprimer définitivement des éléments.</p>
+            <a class="btn btn-outline-secondary mt-auto" href="/corbeille">Ouvrir la corbeille</a>
+          </div>
+        </section>
+      </div>
+    <?php endif; ?>
   </div>
 </main>
 </body>
