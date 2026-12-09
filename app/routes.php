@@ -11,6 +11,7 @@ Flight::route('GET /login', ['AuthController', 'showLogin']);
 Flight::route('POST /login', ['AuthController', 'postLogin']);
 Flight::route('GET /register', ['AuthController', 'showRegister']);
 Flight::route('POST /register', ['AuthController', 'postRegister']);
+Flight::route('POST /api/validate/register', ['AuthController', 'validateRegisterAjax']);
 require_once __DIR__ . '/repositories/ClientRepository.php';
 require_once __DIR__ . '/repositories/CommandeRepository.php';
 require_once __DIR__ . '/controllers/CommandeController.php';
