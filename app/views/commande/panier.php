@@ -10,7 +10,7 @@
 <main class="container py-4">
   <header class="d-flex justify-content-between align-items-center mb-4">
     <h1 class="h2 mb-0">Votre panier</h1>
-    <a href="/accueil">Ajouter d’autres produits</a>
+    <a class="btn btn-outline-secondary" href="/produits">Ajouter d’autres produits</a>
   </header>
 
   <?php if (!empty($error)): ?>

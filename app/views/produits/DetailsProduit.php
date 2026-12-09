@@ -4,30 +4,34 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Fiche produit</title>
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
 </head>
-<body>
-    <main>
-        <a href="/produits">Retour aux produits</a>
+<body class="bg-light">
+    <main class="container py-4">
+        <p><a class="btn btn-outline-secondary mb-3" href="/produits">Retour aux produits</a></p>
         <?php if ($produit === null): ?>
             <h1>Produit introuvable</h1>
         <?php else: ?>
-            <article>
+            <article class="card">
+                <div class="card-body">
                 <img
                     src="<?= htmlspecialchars($produit['image'], ENT_QUOTES, 'UTF-8') ?>"
                     alt="<?= htmlspecialchars($produit['nom'], ENT_QUOTES, 'UTF-8') ?>"
                     width="300">
-                <h1><?= htmlspecialchars($produit['nom'], ENT_QUOTES, 'UTF-8') ?></h1>
+                <h1 class="h2 mt-3"><?= htmlspecialchars($produit['nom'], ENT_QUOTES, 'UTF-8') ?></h1>
                 <p>Catégorie : <?= htmlspecialchars($produit['categorie'], ENT_QUOTES, 'UTF-8') ?></p>
                 <p><?= htmlspecialchars($produit['description'] ?? '', ENT_QUOTES, 'UTF-8') ?></p>
                 <p>Prix : <?= number_format((float) $produit['prix'], 2, ',', ' ') ?> Ar</p>
-                <a href="/modifierProduit/<?= (int) $produit['id'] ?>">Modifier</a>
+                <a class="btn btn-outline-primary" href="/modifierProduit/<?= (int) $produit['id'] ?>">Modifier</a>
                 <form
+                    class="d-inline"
                     method="post"
                     action="/supprimerProduit/<?= (int) $produit['id'] ?>"
                     onsubmit="return confirm('Supprimer ce produit ?');">
-                    <button type="submit">Supprimer</button>
+                    <button class="btn btn-outline-danger" type="submit">Supprimer</button>
                 </form>
-                <a href="/createCommande?idProduit=<?= (int) $produit['id'] ?>">Commander</a>
+                <a class="btn btn-primary" href="/createCommande?idProduit=<?= (int) $produit['id'] ?>">Commander</a>
+                </div>
             </article>
         <?php endif; ?>
     </main>

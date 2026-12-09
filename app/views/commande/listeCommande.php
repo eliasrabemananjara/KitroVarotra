@@ -10,7 +10,7 @@
 <main class="container py-4">
   <header class="d-flex justify-content-between align-items-center mb-4">
     <h1 class="h2 mb-0">Liste des commandes</h1>
-    <a href="/accueil">Retour aux produits</a>
+    <a class="btn btn-outline-secondary" href="/accueil">Retour à l’accueil</a>
   </header>
 
   <?php if (!empty($success)): ?>

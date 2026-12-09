@@ -4,9 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($formTitle, ENT_QUOTES, 'UTF-8') ?></title>
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
 </head>
-<body>
-    <main>
+<body class="bg-light">
+    <main class="container py-4">
         <h1><?= htmlspecialchars($formTitle, ENT_QUOTES, 'UTF-8') ?></h1>
 
         <?php if ($error !== ''): ?>
@@ -71,11 +72,11 @@
                     <textarea id="description" name="description"><?= htmlspecialchars($values['description'], ENT_QUOTES, 'UTF-8') ?></textarea>
                 </div>
 
-                <button type="submit"><?= htmlspecialchars($submitLabel, ENT_QUOTES, 'UTF-8') ?></button>
+                <button class="btn btn-primary" type="submit"><?= htmlspecialchars($submitLabel, ENT_QUOTES, 'UTF-8') ?></button>
             </form>
         <?php endif; ?>
 
-        <p><a href="/produits">Retour a la liste des produits</a></p>
+        <p><a class="btn btn-outline-secondary" href="/produits">Retour à la liste des produits</a></p>
     </main>
 </body>
 </html>

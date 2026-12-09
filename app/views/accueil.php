@@ -3,60 +3,45 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Produits</title>
+  <title>Accueil</title>
   <link rel="stylesheet" href="/css/bootstrap.min.css">
 </head>
-<body>
-<main class="container py-4">
-  <header class="d-flex justify-content-between align-items-center mb-4">
-    <h1 class="h2 mb-0">Nos produits</h1>
-    <nav class="d-flex gap-3">
-      <a href="/panier">Voir le panier</a>
-      <a href="/listeCommande">Commandes</a>
-    </nav>
+<body class="bg-light">
+<main class="container py-5">
+  <header class="mb-4">
+    <h1 class="h2">Bienvenue sur KitroVarotra</h1>
+    <p class="text-muted">Choisissez une rubrique pour continuer.</p>
   </header>
 
-  <?php if (!empty($erreur)): ?>
-    <div class="alert alert-danger"><?= htmlspecialchars($erreur, ENT_QUOTES, 'UTF-8') ?></div>
-  <?php endif; ?>
-
-  <?php if (empty($produits)): ?>
-    <div class="alert alert-info">Aucun produit n’est disponible pour le moment.</div>
-  <?php else: ?>
-    <div class="row g-4">
-      <?php foreach ($produits as $produit): ?>
-        <div class="col-sm-6 col-lg-4">
-          <article class="card h-100">
-            <?php if (!empty($produit['image'])): ?>
-              <img
-                src="<?= htmlspecialchars($produit['image'], ENT_QUOTES, 'UTF-8') ?>"
-                class="card-img-top"
-                alt="<?= htmlspecialchars($produit['nom'], ENT_QUOTES, 'UTF-8') ?>"
-                style="height: 220px; object-fit: cover;"
-              >
-            <?php endif; ?>
-            <div class="card-body d-flex flex-column">
-              <h2 class="h5 card-title"><?= htmlspecialchars($produit['nom'], ENT_QUOTES, 'UTF-8') ?></h2>
-              <?php if (!empty($produit['description'])): ?>
-                <p class="card-text"><?= htmlspecialchars($produit['description'], ENT_QUOTES, 'UTF-8') ?></p>
-              <?php endif; ?>
-              <p class="fw-bold mt-auto">
-                <?= number_format((float) $produit['prix'], 0, ',', ' ') ?> Ar
-              </p>
-              <a
-                class="btn btn-outline-secondary mb-2"
-                href="/detailsProduits/<?= (int) $produit['id'] ?>"
-              >Voir le détail</a>
-              <a
-                class="btn btn-primary"
-                href="/createCommande?idProduit=<?= (int) $produit['id'] ?>"
-              >Commander</a>
-            </div>
-          </article>
+  <div class="row g-4">
+    <div class="col-md-4">
+      <section class="card h-100">
+        <div class="card-body d-flex flex-column">
+          <h2 class="h5 card-title">Produits</h2>
+          <p class="card-text">Consulter et gérer les produits disponibles.</p>
+          <a class="btn btn-primary mt-auto" href="/produits">Voir les produits</a>
         </div>
-      <?php endforeach; ?>
+      </section>
     </div>
-  <?php endif; ?>
+    <div class="col-md-4">
+      <section class="card h-100">
+        <div class="card-body d-flex flex-column">
+          <h2 class="h5 card-title">Commandes</h2>
+          <p class="card-text">Consulter les commandes enregistrées.</p>
+          <a class="btn btn-primary mt-auto" href="/listeCommande">Voir les commandes</a>
+        </div>
+      </section>
+    </div>
+    <div class="col-md-4">
+      <section class="card h-100">
+        <div class="card-body d-flex flex-column">
+          <h2 class="h5 card-title">Panier</h2>
+          <p class="card-text">Accéder au panier et confirmer une commande.</p>
+          <a class="btn btn-outline-primary mt-auto" href="/panier">Voir le panier</a>
+        </div>
+      </section>
+    </div>
+  </div>
 </main>
 </body>
 </html>

@@ -87,13 +87,13 @@ class CommandeController
         );
 
         if ($productId === false || $productId < 1) {
-            Flight::redirect('/accueil?erreur=' . rawurlencode('Produit introuvable.'));
+            Flight::redirect('/produits?erreur=' . rawurlencode('Produit introuvable.'));
             return;
         }
 
         $product = (new ProduitsRepository(Flight::db()))->findById($productId);
         if ($product === null) {
-            Flight::redirect('/accueil?erreur=' . rawurlencode('Produit introuvable.'));
+            Flight::redirect('/produits?erreur=' . rawurlencode('Produit introuvable.'));
             return;
         }
 
@@ -111,14 +111,14 @@ class CommandeController
             FILTER_VALIDATE_INT
         );
         if ($productId === false || $productId < 1) {
-            Flight::redirect('/accueil?erreur=' . rawurlencode('Produit introuvable.'));
+            Flight::redirect('/produits?erreur=' . rawurlencode('Produit introuvable.'));
             return;
         }
 
         $repository = new ProduitsRepository(Flight::db());
         $product = $repository->findById($productId);
         if ($product === null) {
-            Flight::redirect('/accueil?erreur=' . rawurlencode('Produit introuvable.'));
+            Flight::redirect('/produits?erreur=' . rawurlencode('Produit introuvable.'));
             return;
         }
 
