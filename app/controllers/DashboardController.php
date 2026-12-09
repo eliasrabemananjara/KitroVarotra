@@ -42,11 +42,11 @@ class DashboardController
         $dateFrom = self::validDate($dateFromInput);
         $dateTo = self::validDate($dateToInput);
         $error = '';
-        $chiffreAffaires = null;
+        $commandesValidees = null;
 
         $repository = new DashboardRepository(Flight::db());
         if ($period !== 'custom') {
-            $chiffreAffaires = $repository->findValidatedRevenue($period);
+            $commandesValidees = $repository->findValidatedOrdersForPeriod($period);
         } elseif ($dateFromInput === '' || $dateToInput === '') {
             $error = 'Veuillez renseigner une date de début et une date de fin.';
         } elseif ($dateFrom === '' || $dateTo === '') {
@@ -54,15 +54,37 @@ class DashboardController
         } elseif ($dateFrom > $dateTo) {
             $error = 'La date de début doit être antérieure ou égale à la date de fin.';
         } else {
-            $chiffreAffaires = $repository->findValidatedRevenue(
+            $commandesValidees = $repository->findValidatedOrdersForPeriod(
                 $period,
                 $dateFrom,
                 $dateTo
             );
         }
 
+        $commandesDuJour = $repository->findTodaysOrders();
+        $montantCommandesDuJour = array_sum(array_map(
+            static function (array $commande): float {
+                return (float) $commande['total'];
+            },
+            $commandesDuJour
+        ));
+        $nombreCommandesValidees = $commandesValidees === null
+            ? null
+            : count($commandesValidees);
+        $chiffreAffaires = $commandesValidees === null
+            ? null
+            : array_sum(array_map(
+                static function (array $commande): float {
+                    return (float) $commande['total'];
+                },
+                $commandesValidees
+            ));
+
         Flight::render('dashboard/dashboard', [
-            'commandes' => $repository->findTodaysOrders(),
+            'commandes' => $commandesDuJour,
+            'nombreCommandesDuJour' => count($commandesDuJour),
+            'montantCommandesDuJour' => $montantCommandesDuJour,
+            'nombreCommandesValidees' => $nombreCommandesValidees,
             'chiffreAffaires' => $chiffreAffaires,
             'period' => $period,
             'periodLabels' => $periodLabels,

@@ -56,18 +56,45 @@
         <div class="alert alert-danger" role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></div>
       <?php endif; ?>
       <?php if ($chiffreAffaires !== null): ?>
-        <p class="display-6 mb-1"><?= number_format($chiffreAffaires, 0, ',', ' ') ?> Ar</p>
-        <p class="text-muted mb-0"><?= htmlspecialchars($periodLabels[$period], ENT_QUOTES, 'UTF-8') ?></p>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <section class="card h-100">
+              <div class="card-body">
+                <h3 class="h6 text-muted">Commandes validées — <?= htmlspecialchars($periodLabels[$period], ENT_QUOTES, 'UTF-8') ?></h3>
+                <p class="display-6 mb-0"><?= $nombreCommandesValidees ?></p>
+              </div>
+            </section>
+          </div>
+          <div class="col-md-6">
+            <section class="card h-100">
+              <div class="card-body">
+                <h3 class="h6 text-muted">Chiffre d’affaires — <?= htmlspecialchars($periodLabels[$period], ENT_QUOTES, 'UTF-8') ?></h3>
+                <p class="display-6 mb-0"><?= number_format($chiffreAffaires, 0, ',', ' ') ?> Ar</p>
+              </div>
+            </section>
+          </div>
+        </div>
       <?php endif; ?>
     </div>
   </section>
-  <section class="card">
-    <div class="card-body">
-      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <h2 class="h4 mb-0">Commandes du jour</h2>
-        <span class="badge bg-primary"><?= count($commandes) ?> commande(s)</span>
-      </div>
-  </section>
+  <div class="row g-3 mb-4">
+    <div class="col-md-6">
+      <section class="card h-100">
+        <div class="card-body">
+          <h2 class="h6 text-muted">Commandes du jour</h2>
+          <p class="display-6 mb-0"><?= $nombreCommandesDuJour ?></p>
+        </div>
+      </section>
+    </div>
+    <div class="col-md-6">
+      <section class="card h-100">
+        <div class="card-body">
+          <h2 class="h6 text-muted">Montant des commandes du jour</h2>
+          <p class="display-6 mb-0"><?= number_format($montantCommandesDuJour, 0, ',', ' ') ?> Ar</p>
+        </div>
+      </section>
+    </div>
+  </div>
 </main>
 </body>
 </html>

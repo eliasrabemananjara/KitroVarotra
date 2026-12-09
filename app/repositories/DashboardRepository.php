@@ -26,11 +26,11 @@ class DashboardRepository
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function findValidatedRevenue(
+    public function findValidatedOrdersForPeriod(
         string $period,
         string $dateFrom = '',
         string $dateTo = ''
-    ): float
+    ): array
     {
         $parameters = [];
         switch ($period) {
@@ -63,18 +63,24 @@ class DashboardRepository
         }
 
         $statement = $this->pdo->prepare(
-            "SELECT COALESCE(SUM(lc.quantite * lc.prixUnitaire), 0)
+            "SELECT c.id, c.dateCommande, sc.libelle AS statut,
+                    cl.nom AS nomClient,
+                    COALESCE(SUM(lc.quantite), 0) AS nombreProduits,
+                    COALESCE(SUM(lc.quantite * lc.prixUnitaire), 0) AS total
              FROM commande c
              INNER JOIN statutCommande sc ON sc.id = c.idStatut
-             INNER JOIN ligneCommande lc ON lc.idCommande = c.id
+             INNER JOIN client cl ON cl.id = c.idClient
+             LEFT JOIN ligneCommande lc ON lc.idCommande = c.id
              WHERE c.deleted_at IS NULL
                AND sc.code = 'validee'
                AND date(c.dateCommande) >= {$startDate}
-               AND date(c.dateCommande) <= {$endDate}"
+               AND date(c.dateCommande) <= {$endDate}
+             GROUP BY c.id
+             ORDER BY c.dateCommande DESC, c.id DESC"
         );
         $statement->execute($parameters);
 
-        return (float) $statement->fetchColumn();
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
 
