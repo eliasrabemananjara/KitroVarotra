@@ -1,5 +1,6 @@
 <?php
 $canHome = AuthController::can('home.view');
+$canDashboard = AuthController::can('dashboard.view');
 $canOrders = AuthController::can('orders.view');
 $canClients = AuthController::can('clients.view');
 $canCreateOrders = AuthController::can('orders.create');
@@ -19,6 +20,9 @@ if ($accountName === '' && $isLoggedIn) {
 
   <?php if ($canHome): ?>
     <a class="btn btn-outline-secondary" href="/accueil">Accueil</a>
+  <?php endif; ?>
+  <?php if ($canDashboard): ?>
+    <a class="btn btn-outline-secondary" href="/dashboard">Tableau de bord</a>
   <?php endif; ?>
   <?php if ($canOrders): ?>
     <a class="btn btn-outline-secondary" href="/listeCommande">Commandes</a>
