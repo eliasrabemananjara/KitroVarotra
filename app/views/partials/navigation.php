@@ -48,6 +48,7 @@ if ($accountName === '' && $isLoggedIn) {
       <span class="badge bg-secondary">
         <?= htmlspecialchars($currentUser['role'], ENT_QUOTES, 'UTF-8') ?>
       </span>
+      <a class="btn btn-outline-primary" href="/profil">Mon profil</a>
       <form method="post" action="/logout">
         <button class="btn btn-outline-danger" type="submit">Déconnexion</button>
       </form>

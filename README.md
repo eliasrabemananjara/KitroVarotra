@@ -30,6 +30,8 @@ la ligne de commande au moment de l'achat.
 
 Les pages principales partagent une barre de navigation. Le bouton « Déconnexion »
 ferme la session et ramène à `/login`.
+Un utilisateur connecté peut modifier son nom et son adresse e-mail depuis
+`/profil`.
 
 Les routes et actions existantes sont vérifiées côté serveur selon le rôle
 enregistré en base de données. Le visiteur consulte seulement les produits;
