@@ -15,7 +15,7 @@
         <?php if (empty($categories)): ?>
             <p>Aucune categorie n'est disponible. Ajoutez une categorie avant de creer un produit.</p>
         <?php else: ?>
-            <form method="post" action="<?= htmlspecialchars($formAction, ENT_QUOTES, 'UTF-8') ?>" data-prevent-double-submit>
+            <form method="post" enctype="multipart/form-data" action="<?= htmlspecialchars($formAction, ENT_QUOTES, 'UTF-8') ?>" data-prevent-double-submit>
                 <div>
                     <label for="idCategorie">Categorie</label>
                     <select
@@ -50,20 +50,23 @@
 
                 <div>
                     <label for="image">Image du produit</label>
-                    <select
+                    <input
                         id="image"
                         name="image"
-                        class="form-select <?= !empty($errors['image']) ? 'is-invalid' : '' ?>"
-                        required>
-                        <option value="">Choisir une image</option>
-                        <?php foreach ($images as $image): ?>
-                            <option
-                                value="<?= htmlspecialchars($image, ENT_QUOTES, 'UTF-8') ?>"
-                                <?= $values['image'] === $image ? 'selected' : '' ?>>
-                                <?= htmlspecialchars($image, ENT_QUOTES, 'UTF-8') ?>
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        class="form-control <?= !empty($errors['image']) ? 'is-invalid' : '' ?>"
+                        <?= $imageRequired ? 'required' : '' ?>>
+                    <?php if (!empty($values['image'])): ?>
+                        <input
+                            type="hidden"
+                            name="currentImage"
+                            value="<?= htmlspecialchars($values['image'], ENT_QUOTES, 'UTF-8') ?>">
+                        <p class="form-text">
+                            Image actuelle : <?= htmlspecialchars($values['image'], ENT_QUOTES, 'UTF-8') ?>
+                        </p>
+                    <?php endif; ?>
+                    <div class="form-text">Formats JPEG, PNG ou WebP; taille maximale : 5 Mo.</div>
                     <div class="invalid-feedback"><?= htmlspecialchars($errors['image'] ?? '', ENT_QUOTES, 'UTF-8') ?></div>
                 </div>
 

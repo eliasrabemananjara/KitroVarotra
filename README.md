@@ -36,6 +36,9 @@ Un utilisateur connecté peut modifier son nom et son adresse e-mail depuis
 Les images des produits sont enregistrées sous forme de noms de fichiers dans
 `public/assets`. Le formulaire propose les images présentes dans ce dossier;
 les pages produits construisent leur chemin d’affichage à partir de ces noms.
+Lors de l’ajout ou de la modification d’un produit, une image JPEG, PNG ou WebP
+peut être téléversée (5 Mo maximum); la modification conserve l’image actuelle
+si aucun nouveau fichier n’est choisi.
 
 Les routes et actions existantes sont vérifiées côté serveur selon le rôle
 enregistré en base de données. Le visiteur consulte seulement les produits;

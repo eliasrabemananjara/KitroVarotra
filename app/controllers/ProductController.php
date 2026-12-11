@@ -6,17 +6,18 @@ class ProductController {
     array $errors = [],
     string $formAction = '/ajoutProduit',
     string $formTitle = 'Ajouter un produit',
-    string $submitLabel = 'Enregistrer le produit'
+    string $submitLabel = 'Enregistrer le produit',
+    bool $imageRequired = true
   ): void {
     $repository = new ProduitsRepository(Flight::db());
     Flight::render('produits/ajoutProduit', [
       'categories' => $repository->findAllCategories(),
-      'images' => self::availableProductImages(),
       'values' => $values,
       'errors' => $errors,
       'formAction' => $formAction,
       'formTitle' => $formTitle,
-      'submitLabel' => $submitLabel
+      'submitLabel' => $submitLabel,
+      'imageRequired' => $imageRequired
     ]);
   }
 
@@ -45,7 +46,7 @@ class ProductController {
     return [
       'idCategorie' => trim((string) ($request->data->idCategorie ?? '')),
       'nom' => trim((string) ($request->data->nom ?? '')),
-      'image' => trim((string) ($request->data->image ?? '')),
+      'image' => trim((string) ($request->data->currentImage ?? '')),
       'prix' => trim((string) ($request->data->prix ?? '')),
       'description' => trim((string) ($request->data->description ?? ''))
     ];
@@ -55,7 +56,6 @@ class ProductController {
     $errors = [
       'idCategorie' => '',
       'nom' => '',
-      'image' => '',
       'prix' => ''
     ];
     $categoryId = filter_var($values['idCategorie'], FILTER_VALIDATE_INT);
@@ -74,10 +74,6 @@ class ProductController {
       $errors['nom'] = 'Le nom est obligatoire et ne doit pas dépasser 100 caractères.';
     }
 
-    if (!in_array($values['image'], self::availableProductImages(), true)) {
-      $errors['image'] = 'Veuillez choisir une image disponible dans le dossier assets.';
-    }
-
     if (
       preg_match('/\A\d+(?:\.\d{1,2})?\z/', $values['prix']) !== 1
       || (float) $values['prix'] <= 0
@@ -87,6 +83,34 @@ class ProductController {
     }
 
     return $errors;
+  }
+
+  private static function processProductImage(
+    array &$values,
+    array &$errors,
+    bool $required
+  ): bool {
+    try {
+      $uploadedImage = UploadController::storeProductImage(
+        Flight::request()->files->image
+      );
+    } catch (InvalidArgumentException | RuntimeException $exception) {
+      $errors['image'] = $exception->getMessage();
+      return false;
+    }
+
+    if ($uploadedImage !== null) {
+      $values['image'] = $uploadedImage;
+    }
+
+    if (!in_array($values['image'], self::availableProductImages(), true)) {
+      $errors['image'] = $required
+        ? 'Veuillez sélectionner une image pour le produit.'
+        : 'Veuillez conserver une image valide ou en téléverser une nouvelle.';
+      return false;
+    }
+
+    return true;
   }
 
   private static function renderProductNotFound(): void {
@@ -176,6 +200,10 @@ class ProductController {
       self::renderProductForm($values, $errors);
       return;
     }
+    if (!self::processProductImage($values, $errors, true)) {
+      self::renderProductForm($values, $errors);
+      return;
+    }
 
     $categoryId = (int) $values['idCategorie'];
     $productId = $repository->createProduit(
@@ -218,7 +246,8 @@ class ProductController {
       [],
       '/modifierProduit/' . $id,
       'Modifier un produit',
-      'Enregistrer les modifications'
+      'Enregistrer les modifications',
+      false
     );
   }
 
@@ -249,6 +278,17 @@ class ProductController {
         '/modifierProduit/' . $id,
         'Modifier un produit',
         'Enregistrer les modifications'
+      );
+      return;
+    }
+    if (!self::processProductImage($values, $errors, false)) {
+      self::renderProductForm(
+        $values,
+        $errors,
+        '/modifierProduit/' . $id,
+        'Modifier un produit',
+        'Enregistrer les modifications',
+        false
       );
       return;
     }

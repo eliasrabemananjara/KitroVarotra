@@ -2,6 +2,7 @@
 require_once __DIR__ . '/controllers/AuthController.php';
 require_once __DIR__ . '/controllers/DashboardController.php';
 require_once __DIR__ . '/controllers/ProfilParametreController.php';
+require_once __DIR__ . '/controllers/UploadController.php';
 require_once __DIR__ . '/controllers/ProductController.php';
 require_once __DIR__ . '/services/Validator.php';
 require_once __DIR__ . '/services/UserService.php';
