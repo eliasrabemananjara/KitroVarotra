@@ -11,12 +11,32 @@ class ProductController {
     $repository = new ProduitsRepository(Flight::db());
     Flight::render('produits/ajoutProduit', [
       'categories' => $repository->findAllCategories(),
+      'images' => self::availableProductImages(),
       'values' => $values,
       'errors' => $errors,
       'formAction' => $formAction,
       'formTitle' => $formTitle,
       'submitLabel' => $submitLabel
     ]);
+  }
+
+  private static function availableProductImages(): array {
+    $files = glob(__DIR__ . '/../../public/assets/*');
+    $extensions = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
+    $images = [];
+
+    foreach ($files ?: [] as $file) {
+      if (
+        is_file($file)
+        && in_array(strtolower(pathinfo($file, PATHINFO_EXTENSION)), $extensions, true)
+      ) {
+        $images[] = basename($file);
+      }
+    }
+
+    sort($images, SORT_NATURAL | SORT_FLAG_CASE);
+
+    return $images;
   }
 
   private static function readProductFormValues(): array {
@@ -54,8 +74,8 @@ class ProductController {
       $errors['nom'] = 'Le nom est obligatoire et ne doit pas dépasser 100 caractères.';
     }
 
-    if ($values['image'] === '' || mb_strlen($values['image'], 'UTF-8') > 255) {
-      $errors['image'] = 'L’image est obligatoire et ne doit pas dépasser 255 caractères.';
+    if (!in_array($values['image'], self::availableProductImages(), true)) {
+      $errors['image'] = 'Veuillez choisir une image disponible dans le dossier assets.';
     }
 
     if (

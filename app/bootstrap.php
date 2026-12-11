@@ -237,6 +237,35 @@ function migrateDeletedAt(PDO $pdo): void
     }
 }
 
+function migrateProductImages(PDO $pdo): void
+{
+    $imagesByProduct = [
+        'Derby classique' => 'Gemini_Generated_Image_9ikrn79ikrn79ikr (1).jpeg',
+        'Mocassin cuir' => 'Mocassin cuir.jpeg',
+        'Basket urbaine' => 'Basket urbaine.jpeg',
+        'Escarpin elegance' => 'Gemini_Generated_Image_npn4hqnpn4hqnpn4 (2).jpeg',
+        'Sandale ete' => 'Gemini_Generated_Image_npn4hqnpn4hqnpn4 (3).jpeg',
+        'Ballerine confort' => 'Gemini_Generated_Image_npn4hqnpn4hqnpn4 (1).jpeg',
+        'Basket enfant' => 'Chaussure scolaire.jpeg',
+        'Sandale enfant' => 'Sandale enfant.jpeg',
+        'Chaussure scolaire' => 'Chaussure scolaire.jpeg',
+        'Running active' => 'Basket urbaine.jpeg',
+        'Basket entrainement' => 'Gemini_Generated_Image_npn4hqnpn4hqnpn4 (1).jpeg',
+        'Chaussure de randonnee' => 'Basket urbaine.jpeg'
+    ];
+    $updateImage = $pdo->prepare(
+        "UPDATE produit SET image = :image
+         WHERE nom = :nom AND image LIKE 'https://placehold.co/%'"
+    );
+
+    foreach ($imagesByProduct as $productName => $imageName) {
+        $updateImage->execute([
+            ':image' => $imageName,
+            ':nom' => $productName
+        ]);
+    }
+}
+
 Flight::register('db', 'PDO', array(
     'sqlite:' . DB_PATH,
     null,
@@ -278,6 +307,7 @@ Flight::register('db', 'PDO', array(
     }
 
     $pdo->exec($seed);
+    migrateProductImages($pdo);
     migrateCommandeStatus($pdo);
     migrateCommandeLinePrice($pdo);
     migrateDeletedAt($pdo);

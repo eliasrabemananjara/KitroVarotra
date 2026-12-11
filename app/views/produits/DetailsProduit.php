@@ -17,7 +17,7 @@
             <article class="card">
                 <div class="card-body">
                 <img
-                    src="<?= htmlspecialchars($produit['image'], ENT_QUOTES, 'UTF-8') ?>"
+                    src="<?= htmlspecialchars('/assets/' . rawurlencode($produit['image']), ENT_QUOTES, 'UTF-8') ?>"
                     alt="<?= htmlspecialchars($produit['nom'], ENT_QUOTES, 'UTF-8') ?>"
                     width="300">
                 <h1 class="h2 mt-3"><?= htmlspecialchars($produit['nom'], ENT_QUOTES, 'UTF-8') ?></h1>

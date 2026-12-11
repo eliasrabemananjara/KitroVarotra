@@ -33,6 +33,10 @@ ferme la session et ramène à `/login`.
 Un utilisateur connecté peut modifier son nom et son adresse e-mail depuis
 `/profil`. Il peut également y changer son mot de passe en saisissant l’ancien.
 
+Les images des produits sont enregistrées sous forme de noms de fichiers dans
+`public/assets`. Le formulaire propose les images présentes dans ce dossier;
+les pages produits construisent leur chemin d’affichage à partir de ces noms.
+
 Les routes et actions existantes sont vérifiées côté serveur selon le rôle
 enregistré en base de données. Le visiteur consulte seulement les produits;
 l’utilisateur gère les clients et crée des commandes; le gestionnaire gère les

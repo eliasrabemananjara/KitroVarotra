@@ -100,7 +100,7 @@ $sortUrl = static function (string $column) use ($search, $categoryId, $sort, $d
                                 <td>
                                     <a href="/detailsProduits/<?= (int) $produit['id'] ?>">
                                         <img
-                                            src="<?= htmlspecialchars($produit['image'], ENT_QUOTES, 'UTF-8') ?>"
+                                            src="<?= htmlspecialchars('/assets/' . rawurlencode($produit['image']), ENT_QUOTES, 'UTF-8') ?>"
                                             alt="<?= htmlspecialchars($produit['nom'], ENT_QUOTES, 'UTF-8') ?>"
                                             width="80">
                                     </a>

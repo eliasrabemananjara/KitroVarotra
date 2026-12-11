@@ -49,15 +49,21 @@
                 </div>
 
                 <div>
-                    <label for="image">URL ou chemin de l'image</label>
-                    <input
+                    <label for="image">Image du produit</label>
+                    <select
                         id="image"
                         name="image"
-                        type="text"
-                        class="form-control <?= !empty($errors['image']) ? 'is-invalid' : '' ?>"
-                        maxlength="255"
-                        value="<?= htmlspecialchars($values['image'], ENT_QUOTES, 'UTF-8') ?>"
+                        class="form-select <?= !empty($errors['image']) ? 'is-invalid' : '' ?>"
                         required>
+                        <option value="">Choisir une image</option>
+                        <?php foreach ($images as $image): ?>
+                            <option
+                                value="<?= htmlspecialchars($image, ENT_QUOTES, 'UTF-8') ?>"
+                                <?= $values['image'] === $image ? 'selected' : '' ?>>
+                                <?= htmlspecialchars($image, ENT_QUOTES, 'UTF-8') ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
                     <div class="invalid-feedback"><?= htmlspecialchars($errors['image'] ?? '', ENT_QUOTES, 'UTF-8') ?></div>
                 </div>
 
