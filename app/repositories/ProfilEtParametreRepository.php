@@ -22,6 +22,20 @@ class ProfilEtParametreRepository
         return $user === false ? null : $user;
     }
 
+    public function findPasswordHashById(int $userId): ?string
+    {
+        $statement = $this->pdo->prepare(
+            'SELECT password
+             FROM user
+             WHERE id = :id
+             LIMIT 1'
+        );
+        $statement->execute([':id' => $userId]);
+        $passwordHash = $statement->fetchColumn();
+
+        return $passwordHash === false ? null : (string) $passwordHash;
+    }
+
     public function emailExistsForAnotherUser(string $email, int $userId): bool
     {
         $statement = $this->pdo->prepare(
@@ -53,6 +67,21 @@ class ProfilEtParametreRepository
             ':id' => $userId
         ]);
 
-        return $statement->rowCount() === 1;
+        return $this->findById($userId) !== null;
+    }
+
+    public function updatePassword(int $userId, string $passwordHash): bool
+    {
+        $statement = $this->pdo->prepare(
+            'UPDATE user
+             SET password = :password
+             WHERE id = :id'
+        );
+        $statement->execute([
+            ':password' => $passwordHash,
+            ':id' => $userId
+        ]);
+
+        return $this->findById($userId) !== null;
     }
 }

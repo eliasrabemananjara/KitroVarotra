@@ -17,6 +17,7 @@ Flight::route('POST /login', ['AuthController', 'postLogin']);
 Flight::route('POST /logout', ['AuthController', 'logout']);
 Flight::route('GET /profil', ['ProfilParametreController', 'edit']);
 Flight::route('POST /profil', ['ProfilParametreController', 'update']);
+Flight::route('POST /profil/mot-de-passe', ['ProfilParametreController', 'updatePassword']);
 Flight::route('GET /register', ['AuthController', 'showRegister']);
 Flight::route('POST /register', ['AuthController', 'postRegister']);
 Flight::route('POST /api/validate/register', ['AuthController', 'validateRegisterAjax']);
