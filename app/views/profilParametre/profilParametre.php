@@ -1,31 +1,28 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mon profil</title>
-  <link rel="stylesheet" href="/css/bootstrap.min.css">
-</head>
-<body class="bg-light">
-<main class="container py-4">
-  <header class="mb-4">
-    <h1 class="h2 mb-0">Mon profil</h1>
-  </header>
+<?php
+require_once __DIR__ . '/../partials/icons.php';
 
-  <?php include __DIR__ . '/../partials/navigation.php'; ?>
+$pageTitle = 'Mon profil';
+$pageSubtitle = 'Gérez vos informations personnelles et la sécurité de votre compte.';
+$activeNav = 'profil';
 
-  <?php if ($success): ?>
-    <div class="alert alert-success" role="status">Votre profil a été mis à jour.</div>
-  <?php endif; ?>
-  <?php if ($passwordSuccess): ?>
-    <div class="alert alert-success" role="status">Votre mot de passe a été modifié.</div>
-  <?php endif; ?>
+include __DIR__ . '/../partials/admin_layout_start.php';
+?>
 
-  <section class="card">
-    <div class="card-body">
-      <h2 class="h5 mb-4">Informations personnelles</h2>
+<?php if ($success): ?>
+  <div class="alert alert-success" role="status">Votre profil a été mis à jour.</div>
+<?php endif; ?>
+<?php if ($passwordSuccess): ?>
+  <div class="alert alert-success" role="status">Votre mot de passe a été modifié.</div>
+<?php endif; ?>
+  
+<div class="admin-grid-2">
+  <section class="admin-card">
+    <div class="admin-card-header">
+      <h2 class="admin-card-title">Informations personnelles</h2>
+    </div>
+    <div class="admin-card-body">
       <form method="post" action="/profil">
-        <div class="mb-3">
+        <div class="admin-field">
           <label class="form-label" for="nom">Nom</label>
           <input
             class="form-control <?= $errors['nom'] !== '' ? 'is-invalid' : '' ?>"
@@ -40,7 +37,7 @@
           <div class="invalid-feedback"><?= htmlspecialchars($errors['nom'], ENT_QUOTES, 'UTF-8') ?></div>
         </div>
 
-        <div class="mb-3">
+        <div class="admin-field">
           <label class="form-label" for="email">Adresse e-mail</label>
           <input
             class="form-control <?= $errors['email'] !== '' ? 'is-invalid' : '' ?>"
@@ -55,16 +52,20 @@
           <div class="invalid-feedback"><?= htmlspecialchars($errors['email'], ENT_QUOTES, 'UTF-8') ?></div>
         </div>
 
-        <button class="btn btn-primary" type="submit">Enregistrer les modifications</button>
+        <div class="admin-form-actions">
+          <button class="admin-btn admin-btn-primary" type="submit">Enregistrer les modifications</button>
+        </div>
       </form>
     </div>
   </section>
 
-  <section class="card mt-4">
-    <div class="card-body">
-      <h2 class="h5 mb-4">Changer le mot de passe</h2>
+  <section class="admin-card">
+    <div class="admin-card-header">
+      <h2 class="admin-card-title">Changer le mot de passe</h2>
+    </div>
+    <div class="admin-card-body">
       <form method="post" action="/profil/mot-de-passe">
-        <div class="mb-3">
+        <div class="admin-field">
           <label class="form-label" for="ancien_mot_de_passe">Ancien mot de passe</label>
           <input
             class="form-control <?= $passwordErrors['ancien'] !== '' ? 'is-invalid' : '' ?>"
@@ -77,7 +78,7 @@
           <div class="invalid-feedback"><?= htmlspecialchars($passwordErrors['ancien'], ENT_QUOTES, 'UTF-8') ?></div>
         </div>
 
-        <div class="mb-3">
+        <div class="admin-field">
           <label class="form-label" for="nouveau_mot_de_passe">Nouveau mot de passe</label>
           <input
             class="form-control <?= $passwordErrors['nouveau'] !== '' ? 'is-invalid' : '' ?>"
@@ -91,7 +92,7 @@
           <div class="invalid-feedback"><?= htmlspecialchars($passwordErrors['nouveau'], ENT_QUOTES, 'UTF-8') ?></div>
         </div>
 
-        <div class="mb-3">
+        <div class="admin-field">
           <label class="form-label" for="confirmation_mot_de_passe">Confirmer le nouveau mot de passe</label>
           <input
             class="form-control <?= $passwordErrors['confirmation'] !== '' ? 'is-invalid' : '' ?>"
@@ -105,10 +106,12 @@
           <div class="invalid-feedback"><?= htmlspecialchars($passwordErrors['confirmation'], ENT_QUOTES, 'UTF-8') ?></div>
         </div>
 
-        <button class="btn btn-primary" type="submit">Modifier le mot de passe</button>
+        <div class="admin-form-actions">
+          <button class="admin-btn admin-btn-primary" type="submit">Modifier le mot de passe</button>
+        </div>
       </form>
     </div>
   </section>
-</main>
-</body>
-</html>
+</div>
+
+<?php include __DIR__ . '/../partials/admin_layout_end.php'; ?>

@@ -1,0 +1,299 @@
+/* ==========================================================================
+   KitroVarotra — Shared Design System Tokens
+   Harmonized foundation for AdminCN (Back-office) & Eiser (Front-office)
+   ========================================================================== */
+
+:root {
+  /* Typography */
+  --kv-font-sans: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --kv-font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* Brand & Accent Colors (Harmonized Eiser Green + AdminCN Slate Ink) */
+  --kv-brand: #71cd14;
+  --kv-brand-hover: #5fb40c;
+  --kv-brand-dark: #458a05;
+  --kv-brand-soft: #eef9e2;
+  --kv-brand-border: #c5eb9c;
+
+  --kv-ink: #0f172a;
+  --kv-ink-hover: #1e293b;
+  --kv-ink-2: #334155;
+  --kv-ink-muted: #64748b;
+  --kv-ink-subtle: #94a3b8;
+
+  /* Neutrals & Surfaces */
+  --kv-white: #ffffff;
+  --kv-bg-admin: #f8fafc;
+  --kv-bg-store: #ffffff;
+  --kv-bg-subtle: #f6f6f6;
+  --kv-bg-muted: #f1f5f9;
+
+  --kv-border: #e2e8f0;
+  --kv-border-strong: #cbd5e1;
+
+  /* Semantic Status Colors */
+  --kv-success: #16a34a;
+  --kv-success-bg: #dcfce7;
+  --kv-success-text: #166534;
+  --kv-success-border: #bbf7d0;
+
+  --kv-warning: #d97706;
+  --kv-warning-bg: #fef3c7;
+  --kv-warning-text: #92400e;
+  --kv-warning-border: #fde68a;
+
+  --kv-danger: #dc2626;
+  --kv-danger-bg: #fee2e2;
+  --kv-danger-text: #991b1b;
+  --kv-danger-border: #fecaca;
+
+  --kv-info: #0284c7;
+  --kv-info-bg: #e0f2fe;
+  --kv-info-text: #075985;
+  --kv-info-border: #bae6fd;
+
+  /* Radii */
+  --kv-radius-xs: 4px;
+  --kv-radius-sm: 6px;
+  --kv-radius-md: 10px;
+  --kv-radius-lg: 14px;
+  --kv-radius-full: 9999px;
+
+  /* Shadows */
+  --kv-shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --kv-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.07), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --kv-shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -4px rgba(15, 23, 42, 0.04);
+  --kv-shadow-lg: 0 20px 40px -12px rgba(15, 23, 42, 0.14);
+
+  /* Motion */
+  --kv-transition: 160ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Base Reset */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: var(--kv-font-sans);
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--kv-ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+}
+
+.kv-num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Shared SVG Icon Sizing */
+.kv-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.kv-icon-sm {
+  width: 15px;
+  height: 15px;
+}
+
+.kv-icon-lg {
+  width: 22px;
+  height: 22px;
+}
+
+/* Utility Classes Needed by Existing JS (validation-ajax.js, etc.) */
+.d-none {
+  display: none !important;
+}
+
+.d-inline {
+  display: inline-block;
+}
+
+.text-nowrap {
+  white-space: nowrap;
+}
+
+/* Shared Alert System */
+.kv-alert,
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: var(--kv-radius-md);
+  border: 1px solid var(--kv-border);
+  background: var(--kv-white);
+  color: var(--kv-ink);
+  font-size: 13.5px;
+  font-weight: 500;
+  margin-bottom: 18px;
+}
+
+.kv-alert-success,
+.alert-success {
+  background: var(--kv-success-bg);
+  border-color: var(--kv-success-border);
+  color: var(--kv-success-text);
+}
+
+.kv-alert-danger,
+.alert-danger {
+  background: var(--kv-danger-bg);
+  border-color: var(--kv-danger-border);
+  color: var(--kv-danger-text);
+}
+
+.kv-alert-warning,
+.alert-warning {
+  background: var(--kv-warning-bg);
+  border-color: var(--kv-warning-border);
+  color: var(--kv-warning-text);
+}
+
+.kv-alert-info,
+.alert-info {
+  background: var(--kv-info-bg);
+  border-color: var(--kv-info-border);
+  color: var(--kv-info-text);
+}
+
+/* Shared Form Validation Feedback */
+.kv-label,
+.form-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--kv-ink-2);
+  margin-bottom: 6px;
+}
+
+.kv-input,
+.kv-select,
+.kv-textarea,
+.form-control,
+.form-select {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  font-size: 14px;
+  color: var(--kv-ink);
+  background-color: var(--kv-white);
+  border: 1px solid var(--kv-border-strong);
+  border-radius: var(--kv-radius-sm);
+  transition: border-color var(--kv-transition), box-shadow var(--kv-transition);
+  outline: none;
+}
+
+.kv-textarea,
+textarea.form-control {
+  min-height: 110px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.kv-input:focus,
+.kv-select:focus,
+.kv-textarea:focus,
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--kv-brand);
+  box-shadow: 0 0 0 3px rgba(113, 205, 20, 0.2);
+}
+
+.is-invalid {
+  border-color: var(--kv-danger) !important;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12) !important;
+}
+
+.is-valid {
+  border-color: var(--kv-success) !important;
+}
+
+.invalid-feedback {
+  display: none;
+  font-size: 12.5px;
+  color: var(--kv-danger);
+  margin-top: 5px;
+  font-weight: 500;
+}
+
+.is-invalid ~ .invalid-feedback,
+.invalid-feedback:not(:empty) {
+  display: block;
+}
+
+.form-text,
+.kv-help {
+  font-size: 12.5px;
+  color: var(--kv-ink-muted);
+  margin-top: 5px;
+}
+
+/* Shared Status Badges */
+.kv-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: var(--kv-radius-full);
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.kv-badge-neutral {
+  background: var(--kv-bg-muted);
+  color: var(--kv-ink-2);
+  border: 1px solid var(--kv-border);
+}
+
+.kv-badge-brand {
+  background: var(--kv-brand-soft);
+  color: var(--kv-brand-dark);
+  border: 1px solid var(--kv-brand-border);
+}
+
+.kv-badge-success {
+  background: var(--kv-success-bg);
+  color: var(--kv-success-text);
+  border: 1px solid var(--kv-success-border);
+}
+
+.kv-badge-warning {
+  background: var(--kv-warning-bg);
+  color: var(--kv-warning-text);
+  border: 1px solid var(--kv-warning-border);
+}
+
+.kv-badge-danger {
+  background: var(--kv-danger-bg);
+  color: var(--kv-danger-text);
+  border: 1px solid var(--kv-danger-border);
+}

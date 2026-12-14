@@ -1,0 +1,1022 @@
+/* ==========================================================================
+   KitroVarotra — Front-office Storefront Styles (Eiser-inspired)
+   Loaded ONLY on Front-office / Visiteur views. Never mixed with admin.css.
+   ========================================================================== */
+
+body.store-body {
+  background-color: var(--kv-bg-store);
+  color: #4a4a4a;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.store-container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* 1. Top Utility Bar (Eiser .top_menu) */
+.eiser-top-bar {
+  background: var(--kv-bg-subtle);
+  border-bottom: 1px solid #ececec;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #4a4a4a;
+}
+
+.eiser-top-bar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px 0;
+}
+
+.eiser-top-list {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.eiser-top-list span,
+.eiser-top-list a {
+  position: relative;
+  color: #4a4a4a;
+  transition: color var(--kv-transition);
+}
+
+.eiser-top-list a:hover {
+  color: var(--kv-brand-dark);
+}
+
+.eiser-top-sep {
+  color: #cbd5e1;
+}
+
+/* 2. Sticky Main Navbar (Eiser .header_area) */
+.eiser-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--kv-white);
+  border-bottom: 1px solid #eef0f2;
+  transition: box-shadow 200ms ease;
+}
+
+.eiser-navbar.is-scrolled {
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+}
+
+.eiser-navbar-inner {
+  height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.eiser-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.eiser-brand-badge {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  background: var(--kv-brand);
+  color: var(--kv-ink);
+  display: grid;
+  place-items: center;
+}
+
+.eiser-brand-wordmark {
+  font-family: var(--kv-font-display);
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #2a2a2a;
+}
+
+.eiser-brand-wordmark span {
+  color: var(--kv-brand-dark);
+}
+
+.eiser-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.eiser-nav-link {
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #2a2a2a;
+  padding: 8px 0;
+  position: relative;
+  transition: color var(--kv-transition);
+}
+
+.eiser-nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--kv-brand);
+  transform: scaleX(0);
+  transition: transform var(--kv-transition);
+}
+
+.eiser-nav-link:hover,
+.eiser-nav-link.is-active {
+  color: var(--kv-brand-dark);
+}
+
+.eiser-nav-link:hover::after,
+.eiser-nav-link.is-active::after {
+  transform: scaleX(1);
+}
+
+.eiser-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.eiser-icon-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: var(--kv-radius-sm);
+  border: 1px solid var(--kv-border);
+  background: var(--kv-white);
+  color: #2a2a2a;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--kv-transition);
+}
+
+.eiser-icon-btn:hover {
+  border-color: var(--kv-brand);
+  color: var(--kv-brand-dark);
+  background: var(--kv-brand-soft);
+}
+
+.eiser-cart-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--kv-radius-full);
+  background: var(--kv-brand);
+  color: var(--kv-ink);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.eiser-mobile-toggle {
+  display: none;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--kv-radius-sm);
+  border: 1px solid var(--kv-border);
+  background: var(--kv-white);
+  color: #2a2a2a;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+/* Mobile Nav Drawer */
+.eiser-mobile-drawer {
+  display: none;
+  border-top: 1px solid var(--kv-border);
+  background: var(--kv-white);
+  padding: 14px 20px 18px;
+}
+
+.eiser-mobile-drawer.is-open {
+  display: block;
+}
+
+.eiser-mobile-links {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+}
+
+.eiser-mobile-links a {
+  display: block;
+  padding: 9px 12px;
+  border-radius: var(--kv-radius-sm);
+  font-size: 14px;
+  font-weight: 600;
+  color: #2a2a2a;
+}
+
+.eiser-mobile-links a.is-active,
+.eiser-mobile-links a:hover {
+  background: var(--kv-brand-soft);
+  color: var(--kv-brand-dark);
+}
+
+/* Buttons (Eiser Signature CTA + Harmonized Outline) */
+.eiser-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 10px 22px;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-radius: var(--kv-radius-sm);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all var(--kv-transition);
+  text-decoration: none;
+}
+
+.eiser-btn-primary {
+  background: var(--kv-brand);
+  color: var(--kv-ink);
+  border-color: var(--kv-brand);
+}
+
+.eiser-btn-primary:hover {
+  background: var(--kv-brand-hover);
+  border-color: var(--kv-brand-hover);
+  transform: translateY(-1px);
+}
+
+.eiser-btn-dark {
+  background: #2a2a2a;
+  color: var(--kv-white);
+  border-color: #2a2a2a;
+}
+
+.eiser-btn-dark:hover {
+  background: #141824;
+}
+
+.eiser-btn-outline {
+  background: transparent;
+  color: #2a2a2a;
+  border-color: var(--kv-border-strong);
+}
+
+.eiser-btn-outline:hover {
+  border-color: var(--kv-brand);
+  color: var(--kv-brand-dark);
+  background: var(--kv-brand-soft);
+}
+
+.eiser-btn-light-outline {
+  background: transparent;
+  color: var(--kv-white);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.eiser-btn-light-outline:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: var(--kv-white);
+}
+
+.eiser-btn-danger-outline {
+  background: var(--kv-white);
+  color: var(--kv-danger);
+  border-color: var(--kv-danger-border);
+}
+
+.eiser-btn-danger-outline:hover {
+  background: var(--kv-danger-bg);
+}
+
+.eiser-btn-sm {
+  min-height: 34px;
+  padding: 6px 14px;
+  font-size: 12px;
+}
+
+/* 3. Hero Banner (Eiser .home_banner_area) */
+.eiser-hero {
+  background: linear-gradient(125deg, #121722 0%, #1e293b 58%, #263143 100%);
+  color: var(--kv-white);
+  padding: 56px 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.eiser-hero::before {
+  content: '';
+  position: absolute;
+  top: -120px;
+  right: -80px;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(113, 205, 20, 0.22) 0%, rgba(113, 205, 20, 0) 70%);
+  pointer-events: none;
+}
+
+.eiser-hero-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  align-items: center;
+  gap: 40px;
+  position: relative;
+  z-index: 1;
+}
+
+.eiser-hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--kv-brand);
+  margin-bottom: 14px;
+}
+
+.eiser-hero-title {
+  font-family: var(--kv-font-display);
+  font-size: clamp(30px, 4.2vw, 48px);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  margin: 0 0 16px;
+  color: var(--kv-white);
+}
+
+.eiser-hero-title span {
+  color: var(--kv-brand);
+}
+
+.eiser-hero-text {
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: #cbd5e1;
+  max-width: 520px;
+  margin: 0 0 28px;
+}
+
+.eiser-hero-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.eiser-hero-showcase {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--kv-radius-lg);
+  padding: 18px;
+  backdrop-filter: blur(8px);
+}
+
+.eiser-hero-img-frame {
+  border-radius: var(--kv-radius-md);
+  overflow: hidden;
+  background: var(--kv-bg-subtle);
+  aspect-ratio: 4 / 3;
+}
+
+.eiser-hero-img-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 4. Feature Strip (Eiser .feature-area) */
+.eiser-features {
+  padding: 38px 0 12px;
+}
+
+.eiser-features-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.eiser-feature-box {
+  border: 1px solid #eff2f3;
+  background: var(--kv-white);
+  border-radius: var(--kv-radius-md);
+  padding: 24px 18px;
+  text-align: center;
+  transition: border-color var(--kv-transition), box-shadow var(--kv-transition), transform var(--kv-transition);
+}
+
+.eiser-feature-box:hover {
+  border-color: var(--kv-brand);
+  box-shadow: var(--kv-shadow-sm);
+  transform: translateY(-2px);
+}
+
+.eiser-feature-icon {
+  width: 46px;
+  height: 46px;
+  margin: 0 auto 12px;
+  border-radius: var(--kv-radius-full);
+  background: var(--kv-brand-soft);
+  color: var(--kv-brand-dark);
+  display: grid;
+  place-items: center;
+}
+
+.eiser-feature-title {
+  font-family: var(--kv-font-display);
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #2a2a2a;
+  margin: 0 0 6px;
+}
+
+.eiser-feature-desc {
+  font-size: 13px;
+  color: #797979;
+  margin: 0;
+}
+
+/* 5. Compact Page Banner (Eiser .banner_area) */
+.eiser-page-banner {
+  background: var(--kv-bg-subtle);
+  border-bottom: 1px solid #eaeaea;
+  padding: 36px 0;
+}
+
+.eiser-page-banner-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.eiser-page-banner h1 {
+  font-family: var(--kv-font-display);
+  font-size: 26px;
+  font-weight: 700;
+  color: #2a2a2a;
+  margin: 0 0 4px;
+}
+
+.eiser-page-banner p {
+  font-size: 14px;
+  color: #797979;
+  margin: 0;
+}
+
+.eiser-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #797979;
+}
+
+.eiser-breadcrumb a:hover {
+  color: var(--kv-brand-dark);
+}
+
+/* 6. Shop Area & Sidebar */
+.eiser-main {
+  flex: 1;
+}
+
+.eiser-section {
+  padding: 44px 0 64px;
+}
+
+.eiser-section-heading {
+  text-align: center;
+  margin-bottom: 34px;
+}
+
+.eiser-section-heading h2 {
+  font-family: var(--kv-font-display);
+  font-size: 24px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #2a2a2a;
+  margin: 0 0 10px;
+  display: inline-block;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--kv-brand);
+}
+
+.eiser-section-heading p {
+  font-size: 14px;
+  color: #797979;
+  margin: 0;
+}
+
+.eiser-shop-layout {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 28px;
+  align-items: start;
+}
+
+.eiser-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.eiser-widget {
+  border: 1px solid #eff2f3;
+  border-radius: var(--kv-radius-md);
+  background: var(--kv-white);
+  padding: 20px;
+}
+
+.eiser-widget-title {
+  font-family: var(--kv-font-display);
+  font-size: 15px;
+  font-weight: 700;
+  color: #2a2a2a;
+  margin: 0 0 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #eff2f3;
+  position: relative;
+}
+
+.eiser-widget-title::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 44px;
+  height: 2px;
+  background: var(--kv-brand);
+}
+
+.eiser-cat-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.eiser-cat-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-radius: var(--kv-radius-sm);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #4a4a4a;
+  transition: all var(--kv-transition);
+}
+
+.eiser-cat-link:hover {
+  background: var(--kv-bg-subtle);
+  color: #2a2a2a;
+}
+
+.eiser-cat-link.is-active {
+  background: var(--kv-brand-soft);
+  color: var(--kv-brand-dark);
+  font-weight: 700;
+}
+
+.eiser-cat-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #cbd5e1;
+}
+
+.eiser-cat-link.is-active .eiser-cat-dot {
+  background: var(--kv-brand);
+}
+
+/* Filter Toolbar */
+.eiser-toolbar {
+  background: var(--kv-bg-subtle);
+  border: 1px solid #ececec;
+  border-radius: var(--kv-radius-md);
+  padding: 16px;
+  margin-bottom: 24px;
+}
+
+.eiser-toolbar-form {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr auto;
+  gap: 12px;
+  align-items: end;
+}
+
+.eiser-toolbar-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.eiser-results-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+  font-size: 13.5px;
+  color: #64748b;
+}
+
+/* 7. Eiser Product Grid & Signature Cards */
+.eiser-product-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.eiser-product-card {
+  border: 1px solid #eff2f3;
+  border-radius: var(--kv-radius-md);
+  background: var(--kv-white);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: box-shadow 220ms ease, transform 220ms ease, border-color 220ms ease;
+}
+
+.eiser-product-card:hover {
+  box-shadow: var(--kv-shadow-md);
+  border-color: #dce2e6;
+  transform: translateY(-3px);
+}
+
+.eiser-product-thumb {
+  position: relative;
+  background: var(--kv-bg-subtle);
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+}
+
+.eiser-product-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 320ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.eiser-product-card:hover .eiser-product-thumb img {
+  transform: scale(1.05);
+}
+
+.eiser-product-cat-tag {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 4px 10px;
+  border-radius: var(--kv-radius-full);
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid #e5e7eb;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #2a2a2a;
+}
+
+.eiser-product-overlay {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+  background: rgba(113, 205, 20, 0.94);
+  border-radius: var(--kv-radius-sm);
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 220ms ease, transform 220ms ease;
+}
+
+.eiser-product-card:hover .eiser-product-overlay,
+.eiser-product-card:focus-within .eiser-product-overlay {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.eiser-overlay-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: var(--kv-radius-full);
+  background: var(--kv-white);
+  color: #2a2a2a;
+  font-size: 12px;
+  font-weight: 700;
+  transition: background-color var(--kv-transition), color var(--kv-transition);
+}
+
+.eiser-overlay-btn:hover {
+  background: #2a2a2a;
+  color: var(--kv-white);
+}
+
+.eiser-product-body {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 8px;
+}
+
+.eiser-product-title {
+  font-family: var(--kv-font-display);
+  font-size: 16px;
+  font-weight: 700;
+  color: #2a2a2a;
+  margin: 0;
+  transition: color var(--kv-transition);
+}
+
+.eiser-product-title:hover {
+  color: var(--kv-brand-dark);
+}
+
+.eiser-product-desc {
+  font-size: 13px;
+  color: #797979;
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  flex: 1;
+}
+
+.eiser-product-foot {
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid #f1f5f9;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.eiser-product-price {
+  font-family: var(--kv-font-display);
+  font-size: 18px;
+  font-weight: 800;
+  color: #2a2a2a;
+}
+
+/* 8. Single Product Details */
+.eiser-detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 42px;
+  align-items: start;
+}
+
+.eiser-detail-gallery {
+  background: var(--kv-bg-subtle);
+  border: 1px solid #ececec;
+  border-radius: var(--kv-radius-lg);
+  overflow: hidden;
+  aspect-ratio: 1 / 1;
+}
+
+.eiser-detail-gallery img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.eiser-detail-info h1 {
+  font-family: var(--kv-font-display);
+  font-size: 30px;
+  font-weight: 800;
+  color: #2a2a2a;
+  margin: 10px 0 12px;
+}
+
+.eiser-detail-price {
+  font-family: var(--kv-font-display);
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--kv-brand-dark);
+  margin: 0 0 18px;
+}
+
+.eiser-detail-meta {
+  list-style: none;
+  margin: 0 0 22px;
+  padding: 16px 0;
+  border-top: 1px solid #eff2f3;
+  border-bottom: 1px solid #eff2f3;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.eiser-detail-desc {
+  font-size: 15px;
+  line-height: 1.7;
+  color: #555555;
+  margin-bottom: 26px;
+}
+
+.eiser-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* 9. Storefront Cart & Order Pages */
+.eiser-card {
+  background: var(--kv-white);
+  border: 1px solid #eff2f3;
+  border-radius: var(--kv-radius-md);
+  padding: 26px;
+  box-shadow: var(--kv-shadow-xs);
+}
+
+.eiser-table-wrap {
+  overflow-x: auto;
+  border: 1px solid #eff2f3;
+  border-radius: var(--kv-radius-md);
+  margin-bottom: 24px;
+}
+
+.eiser-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--kv-white);
+}
+
+.eiser-table thead th {
+  background: var(--kv-bg-subtle);
+  color: #2a2a2a;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  text-align: left;
+  padding: 14px 18px;
+  border-bottom: 1px solid #ececec;
+}
+
+.eiser-table tbody td,
+.eiser-table tfoot th {
+  padding: 16px 18px;
+  border-bottom: 1px solid #f1f5f9;
+  font-size: 14px;
+  color: #2a2a2a;
+}
+
+.eiser-table tfoot th {
+  background: #fafafa;
+  font-size: 16px;
+}
+
+/* 10. Eiser Dark Footer (.footer-area) */
+.eiser-footer {
+  background: #0d0d1f;
+  color: #94a3b8;
+  padding: 60px 0 28px;
+  margin-top: auto;
+}
+
+.eiser-footer-grid {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr 1fr;
+  gap: 32px;
+  padding-bottom: 40px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.eiser-footer-title {
+  font-family: var(--kv-font-display);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--kv-white);
+  margin: 0 0 18px;
+}
+
+.eiser-footer-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 13.5px;
+}
+
+.eiser-footer-links a {
+  color: #94a3b8;
+  transition: color var(--kv-transition), padding-left var(--kv-transition);
+}
+
+.eiser-footer-links a:hover {
+  color: var(--kv-brand);
+  padding-left: 4px;
+}
+
+.eiser-footer-bottom {
+  padding-top: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 13px;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .eiser-product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .eiser-features-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .eiser-footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .eiser-nav-links {
+    display: none;
+  }
+
+  .eiser-mobile-toggle {
+    display: inline-flex;
+  }
+
+  .eiser-hero-grid,
+  .eiser-shop-layout,
+  .eiser-detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .eiser-toolbar-form {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .eiser-product-grid,
+  .eiser-features-grid,
+  .eiser-footer-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .eiser-icon-btn-label {
+    display: none;
+  }
+
+  .eiser-hero {
+    padding: 36px 0;
+  }
+}
